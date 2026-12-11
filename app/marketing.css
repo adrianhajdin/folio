@@ -1,0 +1,41 @@
+/*
+ * Marketing-page atmosphere from docs/prototype/index.html, as Tailwind utilities.
+ * Only the layered gradients live here; everything else is plain utilities in the JSX.
+ */
+
+/* Hero and final CTA: night sky with a green horizon glow. */
+@utility bg-night {
+  background:
+    radial-gradient(110% 60% at 50% 112%, #8af5a6 0%, #35be64 16%, #11622f 36%, rgb(8 40 20 / 0) 62%),
+    radial-gradient(50% 50% at 78% 28%, rgb(71 224 123 / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--color-night-0) 0%, var(--color-night-1) 55%, #0a3119 100%);
+}
+
+/* Little green landscape used in the feature card illustrations. */
+@utility bg-land {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d7efd9 0%, #a9ddb2 45%, #4eaa68 100%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto -10% 0 -10%;
+    height: 62%;
+    background:
+      radial-gradient(60% 100% at 30% 100%, #2e8a4e 0 60%, transparent 61%),
+      radial-gradient(55% 90% at 75% 100%, #1e6e3b 0 60%, transparent 61%);
+  }
+}
+
+/* The Pro plan card. */
+@utility bg-plan-pro {
+  background:
+    radial-gradient(80% 60% at 90% 0%, #2fa25a 0%, transparent 60%),
+    linear-gradient(180deg, #14532c, #0b3a1e);
+}
+
+/* The glowing moon in the night sky. */
+@utility bg-moon {
+  background: radial-gradient(circle at 36% 34%, #fff9d6 0%, #eedc86 55%, #b8a24a 100%);
+}

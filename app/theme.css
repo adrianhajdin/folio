@@ -1,0 +1,53 @@
+/*
+ * Folio design tokens: the one place for the app's colors, fonts and breakpoint.
+ * Values are copied from docs/prototype/index.html (marketing) and
+ * docs/prototype/editor.html (studio). Every screen uses these; never hardcode a new color.
+ *
+ * Tailwind turns each token into utilities: --color-ink → text-ink, bg-ink, border-ink…
+ * Site sections (rendered in the editor iframe and at /s/*) use their own theme
+ * variables (bg-bg, text-fg, bg-accent…), so those names are deliberately not used here.
+ */
+
+@theme {
+  /* Fonts: the variables are set by next/font in lib/fonts.ts. */
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  /* Under 900px both prototypes switch to their phone layout. */
+  --breakpoint-md: 56.25rem;
+
+  /* Night: the dark green atmosphere behind the hero and final CTA. */
+  --color-night-0: #020a05;
+  --color-night-1: #05140b;
+  --color-night-2: #0b2817;
+  --color-night-3: #124526;
+  --color-night-ink: #e8f4ea;
+  --color-night-highlight: #d9f8c5;
+
+  /* Brand accents, shared by marketing and studio. */
+  --color-glow: #47e07b;
+  --color-lime: #d6f76b;
+  --color-green: #1d7a42;
+  --color-green-soft: #e5f3e8;
+
+  /* Light marketing surfaces. */
+  --color-mint: #f3f7f2;
+  --color-mint-2: #e8f1e7;
+  --color-ink: #0b1a12;
+  --color-ink-2: #334a3c;
+  --color-muted: #66776c;
+  --color-line: #dce6db;
+
+  /* Studio: the dark editor UI. */
+  --color-studio-bg: #05110a;
+  --color-studio-panel: #0a1d11;
+  --color-studio-line: rgb(255 255 255 / 0.08);
+  --color-studio-line-2: rgb(255 255 255 / 0.13);
+  --color-studio-ink: #e7f3e9;
+  --color-studio-muted: #8ca393;
+  --color-studio-soft: rgb(71 224 123 / 0.14);
+  /* Form errors: .fz-bad from editor.html on dark surfaces; a darker shade of it on light ones, for contrast. */
+  --color-danger: #ff7a6b;
+  --color-danger-ink: #c53b2c;
+}

@@ -1,0 +1,7 @@
+minimumReleaseAgeExclude:
+  - '@posthog/browser-common@0.16.4'
+  - posthog-js@1.458.8
+  - '@posthog/core@1.73.0'
+  - '@posthog/types@1.428.2'
+allowBuilds:
+  core-js: false

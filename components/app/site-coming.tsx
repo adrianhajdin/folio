@@ -1,10 +1,11 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import { useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { pill } from "@/components/pill";
 import type { Template } from "@/lib/analytics/events";
-import { readPendingPrompt } from "@/lib/pending-prompt";
+import { claimPendingPrompt, PENDING_PROMPT_KEY, readPendingPrompt } from "@/lib/pending-prompt";
 
 const TEMPLATE_LABELS: Record<Template, string> = {
   portfolio: "Portfolio",
@@ -12,15 +13,32 @@ const TEMPLATE_LABELS: Record<Template, string> = {
   link_page: "Link page",
 };
 
-// The prompt lives in localStorage, which the server can't see.
-const subscribe = () => () => {};
-const getSnapshot = () => JSON.stringify(readPendingPrompt());
+// The prompt lives in localStorage, which the server can't see. Re-read it
+// when another tab changes it (a prompt submitted or cleared elsewhere).
+function subscribe(onChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === PENDING_PROMPT_KEY || event.key === null) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
 const getServerSnapshot = () => undefined;
 
 /** "Your site is coming": the prompt from the landing page, kept through sign-up. */
 export function SiteComing() {
+  const { isLoaded, userId } = useAuth();
+  // Until Clerk knows who is signed in, show nothing rather than someone else's prompt.
+  const getSnapshot = useCallback(
+    () => (isLoaded && userId ? JSON.stringify(readPendingPrompt(userId)) : undefined),
+    [isLoaded, userId],
+  );
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const pending = useMemo(() => (raw === undefined ? undefined : (JSON.parse(raw) as ReturnType<typeof readPendingPrompt>)), [raw]);
+
+  // The first account to open a prompt written before sign-up owns it from then on.
+  useEffect(() => {
+    if (userId && pending && pending.ownerId === null) claimPendingPrompt(userId);
+  }, [userId, pending]);
 
   if (pending === undefined) return null; // First paint on the server; the client fills it in at once.
 

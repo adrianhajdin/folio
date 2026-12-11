@@ -84,6 +84,10 @@ function cleanSection(name: unknown, html: unknown, options: OpOptions): CleanSe
   }
   const { html: clean } = sanitizeSectionHtml(html, options);
   if (!clean) return err("section_empty", `"${cleanName}" has nothing left to show after cleaning.`);
+  // Cleaning can add bytes (rel on external links), so check again.
+  if (bytes(clean) > LIMITS.sectionBytes) {
+    return err("section_too_large", `"${cleanName}" is ${kb(bytes(clean))}; a section can be at most ${kb(LIMITS.sectionBytes)}.`);
+  }
   return { ok: true, name: cleanName, html: clean };
 }
 

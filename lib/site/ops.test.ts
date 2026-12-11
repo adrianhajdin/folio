@@ -114,6 +114,13 @@ describe("insertSection", () => {
     expect(errorCode(insertSection(abc(), { name: "Big", html }))).toBe("section_too_large");
   });
 
+  it("rejects a section that only goes over the size limit after cleaning adds rel", () => {
+    const link = `<a href="https://x.example">x</a>`;
+    const html = link.repeat(Math.floor(LIMITS.sectionBytes / link.length));
+    expect(new TextEncoder().encode(html).length).toBeLessThanOrEqual(LIMITS.sectionBytes);
+    expect(errorCode(insertSection(abc(), { name: "Links", html }))).toBe("section_too_large");
+  });
+
   it("rejects a site over the total size limit", () => {
     let site = abc();
     const chunk = `<p>${"a".repeat(45 * 1024)}</p>`;
@@ -235,6 +242,7 @@ describe("setTheme", () => {
     ["a font with CSS in it", { fonts: { body: "Inter',x;}body{background:url(x)}" } }],
     ["an unknown corner style", { corners: "blobby" }],
     ["an unknown mode", { mode: "sepia" }],
+    ["a font that is not a string", { fonts: { display: { toString: null } } }],
   ])("rejects %s", (_, patch) => {
     expect(errorCode(setTheme(abc(), patch as never))).toBe("invalid_theme");
   });

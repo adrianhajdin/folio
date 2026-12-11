@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { classCandidates, compileSiteCss } from "./css";
 import { renderSiteDocument } from "./render";
 import { buildSampleSite } from "./sample";
-import { DEFAULT_THEME, themeToCss } from "./theme";
+import { contrastRatio, DEFAULT_THEME, onAccent, themeToCss } from "./theme";
 import { TEST_IMAGE_HOST } from "./test-utils/invariants";
 import type { Section, SiteContent, Theme } from "./types";
 
@@ -70,6 +70,14 @@ describe("themeToCss", () => {
   it("picks dark text on a light accent and white on a dark one", () => {
     expect(themeToCss({ ...DEFAULT_THEME, accent: "#d6f76b" })).toContain("--site-on-accent:#111111;");
     expect(themeToCss({ ...DEFAULT_THEME, accent: "#3047f0" })).toContain("--site-on-accent:#ffffff;");
+  });
+
+  it("picks whichever text color has the higher contrast ratio", () => {
+    for (const accent of ["#f2542d", "#3047f0", "#0e9f6e", "#7b61ff", "#e8a317", "#e5487d", "#777777", "#000000", "#ffffff"]) {
+      const chosen = onAccent(accent);
+      const other = chosen === "#111111" ? "#ffffff" : "#111111";
+      expect(contrastRatio(accent, chosen)).toBeGreaterThanOrEqual(contrastRatio(accent, other));
+    }
   });
 
   it("maps corners to a radius", () => {

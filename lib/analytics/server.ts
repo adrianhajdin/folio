@@ -44,6 +44,42 @@ function isSitesProjectEvent(event: ServerEventName): boolean {
   return (SITES_PROJECT_EVENTS as readonly ServerEventName[]).includes(event);
 }
 
+type CaptureOptions<E extends ServerEventName> = {
+  distinctId: string;
+  properties: ServerEvents[E];
+  simulated?: boolean;
+  uuid?: string;
+  timestamp?: Date;
+};
+
+/** Sends now. Resolves `true` once PostHog accepted the event, `false` if it was skipped or failed. */
+function send<E extends ServerEventName>(
+  event: E,
+  { distinctId, properties, simulated, uuid, timestamp }: CaptureOptions<E>,
+): Promise<boolean> {
+  const toSites = isSitesProjectEvent(event);
+  const client = getClient(toSites ? "sites" : "app");
+  if (!client) return Promise.resolve(false);
+
+  return client
+    .captureImmediate({
+      distinctId,
+      event,
+      uuid,
+      timestamp,
+      properties: {
+        ...properties,
+        ...getBaseProperties({ simulated }),
+        ...(toSites && { $process_person_profile: false }),
+      },
+    })
+    .then(() => true)
+    .catch((error: unknown) => {
+      console.error(`PostHog: failed to send "${event}"`, error);
+      return false;
+    });
+}
+
 /**
  * Send a server event defined in `events.ts`. Base properties are added here.
  *
@@ -56,42 +92,23 @@ function isSitesProjectEvent(event: ServerEventName): boolean {
  *   send collapses. Pair it with a fixed `timestamp`.
  * - Never throws: a failed send is logged, not surfaced to the user.
  */
-export function capture<E extends ServerEventName>(
-  event: E,
-  {
-    distinctId,
-    properties,
-    simulated,
-    uuid,
-    timestamp,
-  }: { distinctId: string; properties: ServerEvents[E]; simulated?: boolean; uuid?: string; timestamp?: Date },
-): Promise<void> {
-  const toSites = isSitesProjectEvent(event);
-  const client = getClient(toSites ? "sites" : "app");
-  if (!client) return Promise.resolve();
-
-  const send = () =>
-    client
-      .captureImmediate({
-        distinctId,
-        event,
-        uuid,
-        timestamp,
-        properties: {
-          ...properties,
-          ...getBaseProperties({ simulated }),
-          ...(toSites && { $process_person_profile: false }),
-        },
-      })
-      .catch((error: unknown) => {
-        console.error(`PostHog: failed to send "${event}"`, error);
-      });
-
+export function capture<E extends ServerEventName>(event: E, options: CaptureOptions<E>): Promise<void> {
+  const run = () => send(event, options).then(() => {});
   try {
-    after(send);
+    after(run);
     return Promise.resolve();
   } catch {
     // Not inside a request (e.g. a script): send now.
-    return send();
+    return run();
   }
+}
+
+/**
+ * Like `capture`, but sends right away and tells you whether PostHog accepted
+ * the event. Use it when something else depends on the event having arrived,
+ * e.g. remembering that `signed_up` was sent. Call it from `after()` so the
+ * request isn't held up. Never throws.
+ */
+export function captureConfirmed<E extends ServerEventName>(event: E, options: CaptureOptions<E>): Promise<boolean> {
+  return send(event, options);
 }

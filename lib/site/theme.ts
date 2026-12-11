@@ -50,8 +50,10 @@ export function validateTheme(input: unknown): Validated {
   }
 
   if (!isRecord(fonts)) return fail("Fonts are missing.");
-  if (!isSiteFont(fonts.display)) return fail(`"${String(fonts.display)}" is not one of the available fonts.`);
-  if (!isSiteFont(fonts.body)) return fail(`"${String(fonts.body)}" is not one of the available fonts.`);
+  const { display, body } = fonts;
+  if (typeof display !== "string" || typeof body !== "string") return fail("Fonts must be font names.");
+  if (!isSiteFont(display)) return fail(`"${display.slice(0, 60)}" is not one of the available fonts.`);
+  if (!isSiteFont(body)) return fail(`"${body.slice(0, 60)}" is not one of the available fonts.`);
 
   return {
     ok: true,
@@ -59,19 +61,33 @@ export function validateTheme(input: unknown): Validated {
       mode: mode as ThemeMode,
       accent: accent.toLowerCase(),
       colors: clean,
-      fonts: { display: fonts.display, body: fonts.body },
+      fonts: { display, body },
       corners: corners as Corners,
     },
   };
 }
 
-/** Black or white, whichever reads better on the accent. Ported from the prototype. */
-export function onAccent(hex: string): string {
-  if (!HEX.test(hex)) return "#ffffff";
+const DARK_TEXT = "#111111";
+const LIGHT_TEXT = "#ffffff";
+
+/** WCAG relative luminance of a `#rrggbb` color. */
+function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5]
     .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#111111" : "#ffffff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two `#rrggbb` colors, from 1 to 21. */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Near-black or white: whichever has the higher contrast ratio on the accent. */
+export function onAccent(hex: string): string {
+  if (!HEX.test(hex)) return LIGHT_TEXT;
+  return contrastRatio(hex, DARK_TEXT) > contrastRatio(hex, LIGHT_TEXT) ? DARK_TEXT : LIGHT_TEXT;
 }
 
 /**

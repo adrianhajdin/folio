@@ -37,7 +37,7 @@ const chipClass =
 
 export function PromptBox() {
   const router = useRouter();
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, userId } = useAuth();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const errorId = useId();
   const [text, setText] = useState("");
@@ -67,7 +67,13 @@ export function PromptBox() {
       textareaRef.current?.focus();
       return;
     }
-    fill(text ? `${text.trimEnd()}\n${GITHUB_PREFIX}` : GITHUB_PREFIX);
+    const next = text ? `${text.trimEnd()}\n${GITHUB_PREFIX}` : GITHUB_PREFIX;
+    if (next.length > MAX_PROMPT_LENGTH) {
+      setError("Your description is at the length limit. Shorten it to add your GitHub.");
+      textareaRef.current?.focus();
+      return;
+    }
+    fill(next);
   }
 
   function submit(event?: FormEvent) {
@@ -88,7 +94,7 @@ export function PromptBox() {
       used_example: template !== null,
       has_link: LINK_PATTERN.test(prompt),
     });
-    savePendingPrompt(prompt, template);
+    savePendingPrompt(prompt, template, userId ?? null);
     // Signed-in visitors skip sign-up. TODO(step 6): go straight to the editor.
     router.push(isSignedIn ? "/dashboard" : "/sign-up");
   }

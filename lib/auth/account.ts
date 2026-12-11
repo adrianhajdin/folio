@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto";
 import { auth, clerkClient, type User } from "@clerk/nextjs/server";
 import { after } from "next/server";
-import { capture } from "@/lib/analytics/server";
+import { captureConfirmed } from "@/lib/analytics/server";
 import type { SignUpMethod } from "@/lib/analytics/events";
 
 declare global {
@@ -45,16 +45,23 @@ async function trackSignUpOnce(userId: string): Promise<void> {
     const user = await clerk.users.getUser(userId);
     if (user.privateMetadata.signedUpTrackedAt) return;
 
-    await clerk.users.updateUserMetadata(userId, {
-      privateMetadata: { signedUpTrackedAt: new Date().toISOString() },
-    });
-    // Two first requests can race on different servers. The fixed uuid and
-    // timestamp make PostHog keep a single event if both send.
-    await capture("signed_up", {
+    // Send first, and only remember it once PostHog has accepted it, so a
+    // failed send is retried on the next page. Retries and two first requests
+    // racing on different servers send the same uuid and timestamp, so
+    // PostHog keeps a single event.
+    const sent = await captureConfirmed("signed_up", {
       distinctId: userId,
       properties: { method: signUpMethod(user) },
       uuid: stableUuid(`signed_up:${userId}`),
       timestamp: new Date(user.createdAt),
+    });
+    if (!sent) {
+      known.delete(userId); // Try again on the next page.
+      return;
+    }
+
+    await clerk.users.updateUserMetadata(userId, {
+      privateMetadata: { signedUpTrackedAt: new Date().toISOString() },
     });
   } catch (error) {
     known.delete(userId); // Try again on the next page.

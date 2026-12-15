@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 /**
  * Prisma CLI config. Next.js reads `.env.local` on its own; the Prisma CLI
@@ -15,5 +15,7 @@ for (const file of [".env.local", ".env"]) {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
-  datasource: { url: env("DATABASE_URL") },
+  // Not `env()`, which throws when it's missing: `prisma generate` (run on
+  // install) needs no database. Commands that connect still refuse without it.
+  datasource: { url: process.env.DATABASE_URL || undefined },
 });

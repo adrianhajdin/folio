@@ -22,6 +22,13 @@ describe("toolbar class swaps", () => {
     expect(withAlign(["text-left", "text-center", "text-xl"], "right")).toEqual(["text-xl", "text-right"]);
   });
 
+  it("replaces important weights, styles and alignments too, but not responsive ones", () => {
+    expect(withBold(["font-semibold!", "md:font-light!"], false)).toEqual(["md:font-light!", "font-normal"]);
+    expect(withBold(["!font-thin"], true)).toEqual(["font-bold"]);
+    expect(withItalic(["italic!", "sm:italic"], false)).toEqual(["sm:italic", "not-italic"]);
+    expect(withAlign(["text-center!", "!text-left", "lg:text-right!"], "right")).toEqual(["lg:text-right!", "text-right"]);
+  });
+
   it("adds and removes the hide marker without touching responsive hiding", () => {
     expect(withHidden(["hidden", "sm:inline"], true)).toEqual(["hidden", "sm:inline", HIDE_CLASS]);
     expect(withHidden(["sm:inline", HIDE_CLASS], false)).toEqual(["sm:inline"]);

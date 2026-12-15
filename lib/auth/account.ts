@@ -47,7 +47,7 @@ declare global {
  */
 export async function requireAccount(): Promise<{ userId: string; plan: PlanName; actor: Actor }> {
   const { userId, orgId, orgRole, has } = await auth.protect();
-  const plan = currentPlan(has);
+  const plan = await currentPlan({ userId, orgId, has });
   const actor: Actor = { userId, orgId: orgId ?? null, orgRole: orgRole ?? null };
   // After the response, so the checks never slow the page down.
   after(async () => {
@@ -98,15 +98,15 @@ async function ensureUser(userId: string): Promise<void> {
   }
 }
 
-/** The plan this server instance last saw each account on, to skip the database. */
-const seenPlan = new Map<string, PlanName>();
-
 /**
  * Sends `subscription_started` once when an account turns Pro, and expires
  * what shows the plan to visitors (the "Made with Folio" badge) both ways.
+ *
+ * The user row decides, read on every page (after the response): a memory of
+ * the last plan seen would be per server instance, and an instance that last
+ * saw the account on Pro would miss a cancel and resubscribe handled elsewhere.
  */
 async function syncPlan(userId: string, plan: PlanName): Promise<void> {
-  if (seenPlan.get(userId) === plan) return;
   try {
     const row = await db.user.findUnique({ where: { id: userId }, select: { proTrackedAt: true } });
     if (!row) return; // ensureUser failed; both run again on the next page.
@@ -114,6 +114,8 @@ async function syncPlan(userId: string, plan: PlanName): Promise<void> {
     if (plan === "pro" && !row.proTrackedAt) {
       const item = await activeProItem(userId);
       if (!item) return; // The session is ahead of the Backend API; try again on the next page.
+      // The badge follows the plan whether or not PostHog takes the event.
+      await expirePlanViews(userId);
       // The uuid is per subscription item, so retries and racing first pages collapse into one event.
       const sent = await captureConfirmed("subscription_started", {
         distinctId: userId,
@@ -121,15 +123,12 @@ async function syncPlan(userId: string, plan: PlanName): Promise<void> {
         uuid: stableUuid(`subscription_started:${item.id}`),
         timestamp: item.since,
       });
-      if (!sent) return;
+      if (!sent) return; // Left unmarked, so the next page sends it again.
       await db.user.update({ where: { id: userId }, data: { proTrackedAt: new Date() } });
-      await expirePlanViews(userId);
     } else if (plan === "free" && row.proTrackedAt) {
       await db.user.update({ where: { id: userId }, data: { proTrackedAt: null } });
       await expirePlanViews(userId);
     }
-    seenPlan.set(userId, plan);
-    if (seenPlan.size > 10_000) seenPlan.clear();
   } catch (error) {
     console.error("Could not check the account's plan", error);
   }

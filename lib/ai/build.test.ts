@@ -223,6 +223,14 @@ describe("a picked template", () => {
     expect(parseStructured.mock.calls[1][0].input).toContain("used a photo from the template");
   });
 
+  it("refuses a template photo hidden behind HTML entities too", async () => {
+    parseStructured.mockResolvedValue({
+      html: '<section id="header"><img src="&#47;templates&#47;link-page-avatar.webp" alt="bread"><h1>Taller Marea</h1></section>',
+    });
+    expect(await writeSection(linkCtx, brief, 0, prompt)).toEqual({ ok: false });
+    expect(parseStructured.mock.calls[1][0].input).toContain("used a photo from the template");
+  });
+
   it("adds nothing about templates to sections when none was picked", async () => {
     parseStructured.mockResolvedValue({ html: '<section id="header"><p>Hi</p></section>' });
     await writeSection(ctx, brief, 0, prompt);
@@ -243,6 +251,20 @@ describe("sectionAnchors", () => {
     );
     if (!checked.ok) throw new Error("expected ok");
     expect(sectionAnchors(checked.brief)).toEqual(["projects", "projects-2", "section-3"]);
+  });
+
+  it("keeps adding to a suffix until the id is free", () => {
+    const checked = checkBrief(
+      rawBrief({
+        sections: [
+          { name: "About", purpose: "a", layout_from: "" },
+          { name: "About 2", purpose: "b", layout_from: "" },
+          { name: "About", purpose: "c", layout_from: "" },
+        ],
+      }),
+    );
+    if (!checked.ok) throw new Error("expected ok");
+    expect(sectionAnchors(checked.brief)).toEqual(["about", "about-2", "about-3"]);
   });
 });
 

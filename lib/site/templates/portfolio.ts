@@ -61,7 +61,7 @@ const HERO = `
     <div class="order-2 lg:order-1 lg:col-span-7">
       <p class="max-w-[30ch] font-display text-[24px] leading-[1.25] md:text-[28px]">I design apps people open without thinking about it — <em>booking, payments, getting from A to B.</em></p>
       <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-        <a href="#contact" class="inline-flex items-center gap-3 rounded-theme bg-accent px-7 py-4 text-[15px] font-medium text-on-accent transition-colors hover:bg-fg">Book a call <span aria-hidden="true">→</span></a>
+        <a href="#contact" class="inline-flex items-center gap-3 rounded-theme bg-accent px-7 py-4 text-[15px] font-medium text-on-accent transition-colors hover:bg-fg hover:text-bg">Book a call <span aria-hidden="true">→</span></a>
         <a href="#work" class="${TEXT_LINK}">See selected work ↓</a>
       </div>
     </div>

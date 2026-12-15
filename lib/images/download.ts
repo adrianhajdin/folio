@@ -121,7 +121,8 @@ function request(url: URL, signal: AbortSignal): Promise<Hop> {
         const contentType = String(res.headers["content-type"] ?? "").toLowerCase();
         const location = typeof res.headers.location === "string" ? res.headers.location : null;
         if (status !== 200) {
-          res.resume();
+          // Only the status and headers are needed: drop the body rather than download it.
+          res.destroy();
           return resolve({ status, location, contentType, body: null });
         }
         if (Number(res.headers["content-length"] ?? 0) > MAX_IMAGE_BYTES) {

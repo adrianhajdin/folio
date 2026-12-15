@@ -59,7 +59,8 @@ export function cleanTag(raw: unknown): string | null {
     .slice(0, MAX_TAG)
     .trim();
   if (!tag) return null;
-  return TAG_ALIASES[tag] ?? tag;
+  // Own keys only: a tag like `constructor` is just a tag.
+  return Object.hasOwn(TAG_ALIASES, tag) ? TAG_ALIASES[tag] : tag;
 }
 
 /** The referrer's host, lowercased, without `www.`, `m.` or `l.` prefixes. Null for anything but an http(s) URL. */
@@ -120,7 +121,7 @@ const LABELS: Record<string, string> = {
 
 /** How the dashboard names a source: `LinkedIn`, `Direct`, or a host as it is (`dev.to`). */
 export function sourceLabel(source: string): string {
-  return LABELS[source] ?? source;
+  return Object.hasOwn(LABELS, source) ? LABELS[source] : source;
 }
 
 /**

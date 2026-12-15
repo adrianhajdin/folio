@@ -64,6 +64,8 @@ describe("viewOrigin", () => {
   it("cleans and caps tags", () => {
     expect(cleanTag("<script>alert(1)</script>")).toBe("scriptalert1script");
     expect(cleanTag("Twitter")).toBe("x");
+    // Names every object has are still just tags.
+    for (const tag of ["constructor", "__proto__", "tostring"]) expect(cleanTag(tag)).toBe(tag);
     expect(cleanTag("a".repeat(100))).toHaveLength(40);
     expect(cleanTag(42)).toBeNull();
     expect(cleanTag("!!!")).toBeNull();
@@ -79,6 +81,8 @@ describe("viewOrigin", () => {
     expect(sourceLabel("linkedin")).toBe("LinkedIn");
     expect(sourceLabel("direct")).toBe("Direct");
     expect(sourceLabel("dev.to")).toBe("dev.to");
+    expect(sourceLabel("constructor")).toBe("constructor");
+    expect(sourceLabel("__proto__")).toBe("__proto__");
   });
 });
 

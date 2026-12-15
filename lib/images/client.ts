@@ -19,6 +19,8 @@ import {
 export type ImageResult = ImageResponse;
 
 const QUALITY = 0.86;
+/** Formats that can have transparent pixels. */
+const TRANSPARENT_TYPES = new Set(["image/png", "image/webp", "image/avif"]);
 
 function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
@@ -45,10 +47,13 @@ async function prepare(file: File, kind: ImageKind): Promise<Blob> {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
-  // WebP keeps transparency and is small. A browser that can't write it hands back PNG.
+  // WebP keeps transparency and is small. A browser that can't write it hands back PNG,
+  // which also keeps transparency: use it for formats that can have any, JPEG for the rest.
   const webp = await canvasToBlob(canvas, "image/webp");
   if (webp?.type === "image/webp") return webp;
-  const fallback = await canvasToBlob(canvas, file.type === "image/png" ? "image/png" : "image/jpeg");
+  const transparent = TRANSPARENT_TYPES.has(file.type);
+  if (transparent && webp?.type === "image/png") return webp;
+  const fallback = await canvasToBlob(canvas, transparent ? "image/png" : "image/jpeg");
   return fallback ?? file;
 }
 

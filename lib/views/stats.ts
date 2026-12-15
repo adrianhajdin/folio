@@ -15,7 +15,7 @@ import { utcDay } from "./visitor";
  * could be up to ~30 minutes old.
  *
  * A view is one visitor (`distinct_id`, a daily hash) on one site on one UTC
- * day, so reloading the page doesn't add views.
+ * day, so reloading the page doesn't add views, and is credited to one source.
  *
  * How far back the numbers go depends on the plan (the caller reads it from
  * Clerk): Free gets the last `FREE_STATS_DAYS` days, Pro the full history.
@@ -130,21 +130,31 @@ async function queryViews(
 
   const days = lastDays(today, bars);
   const ids = siteIds.map((id) => `'${id}'`).join(", ");
+  // A view is a visitor on a site on a UTC day, whatever the source: the inner query keeps one row
+  // per view, credited to the source of that visitor's first event that day, so a visitor who
+  // comes back from somewhere else the same day isn't counted twice in the totals or the bars.
   const query = `
     SELECT
-      properties.site_id AS site_id,
+      site_id,
       -- Days before the bars fold into one bucket per source, so the full history stays small.
-      -- Visitor ids change every day, so a distinct count across that bucket is still a sum of days.
-      if(toDate(toTimeZone(timestamp, 'UTC')) >= toDate('${days[0]}'), toString(toDate(toTimeZone(timestamp, 'UTC'))), 'older') AS day,
-      coalesce(properties.source, 'direct') AS source,
-      count(DISTINCT distinct_id) AS views
-    FROM events
-    WHERE event = 'site_viewed'
-      AND timestamp >= toDateTime('${from} 00:00:00', 'UTC')
-      AND properties.environment = '${environment}'
-      AND coalesce(toString(properties.simulated), 'false') != 'true'
-      AND properties.site_id IN (${ids})
-    GROUP BY site_id, day, source
+      if(day >= toDate('${days[0]}'), toString(day), 'older') AS bucket,
+      source,
+      count() AS views
+    FROM (
+      SELECT
+        properties.site_id AS site_id,
+        toDate(toTimeZone(timestamp, 'UTC')) AS day,
+        distinct_id,
+        argMin(coalesce(properties.source, 'direct'), timestamp) AS source
+      FROM events
+      WHERE event = 'site_viewed'
+        AND timestamp >= toDateTime('${from} 00:00:00', 'UTC')
+        AND properties.environment = '${environment}'
+        AND coalesce(toString(properties.simulated), 'false') != 'true'
+        AND properties.site_id IN (${ids})
+      GROUP BY site_id, day, distinct_id
+    )
+    GROUP BY site_id, bucket, source
     LIMIT 50000`;
 
   const response = await fetch(`${cfg.host}/api/projects/${cfg.projectId}/query/`, {

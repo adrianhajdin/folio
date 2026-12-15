@@ -25,7 +25,7 @@ const EYEBROW = "text-sm font-medium text-accent";
 const TITLE = "mt-3 text-4xl leading-[1] font-bold tracking-[-0.04em] md:text-6xl";
 const CARD = "rounded-theme border border-line bg-surface";
 const BUTTON = "inline-flex items-center justify-center rounded-theme font-semibold transition-colors";
-const PRIMARY = `${BUTTON} bg-accent text-on-accent hover:bg-fg`;
+const PRIMARY = `${BUTTON} bg-accent text-on-accent hover:bg-fg hover:text-bg`;
 const WORDMARK = `<a href="#hero" class="font-display text-2xl font-extrabold tracking-[-0.03em]"><span class="text-accent" aria-hidden="true">~</span> Tilde</a>`;
 
 const NAV_LINKS = [
@@ -380,7 +380,7 @@ export const LANDING_PAGE: SiteTemplate = {
 - Type: headings in font-display, bold or extrabold with tight tracking. Hero h1 text-[44px] sm:text-6xl lg:text-[88px] leading-[0.95] tracking-[-0.045em], with the second half of the sentence in text-muted. Section titles text-4xl md:text-6xl font-bold tracking-[-0.04em] leading-[1], under a small eyebrow (text-sm font-medium text-accent).
 - Numbers (specs, prices, counts, times) always in font-mono tabular-nums.
 - Signature detail, a glowing display panel: rounded-theme border border-line bg-black bg-radial-[120%_90%_at_50%_0%] from-accent/9 to-transparent to-60% inset-shadow-[0_0_60px_color-mix(in_oklab,var(--site-accent)_12%,transparent),0_1px_0_rgb(255_255_255/0.06)] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)], holding big readout digits in font-mono text-accent text-shadow-[0_0_24px_color-mix(in_oklab,var(--site-accent)_45%,transparent)]. The hero is built around one huge readout; key numbers repeat as a grid of smaller panels.
-- Cards: rounded-theme border border-line bg-surface p-5 to p-7. Buttons: rounded-theme bg-accent text-on-accent font-semibold px-6 py-4, hover:bg-fg; secondary buttons border border-line.
+- Cards: rounded-theme border border-line bg-surface p-5 to p-7. Buttons: rounded-theme bg-accent text-on-accent font-semibold px-6 py-4, hover:bg-fg hover:text-bg; secondary buttons border border-line.
 - A proof strip of four big mono numbers divided by vertical border-line rules, and a buy card split in two with a progress bar (h-2 rounded-full bg-line with an accent fill).`,
   page: {
     title: "Tilde Scale · A 0.1 g coffee scale from Fitzroy, Melbourne",

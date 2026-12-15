@@ -97,7 +97,13 @@ function readStored(): PendingPrompt | null {
   }
 }
 
-/** Call once the prompt has been used to start a build, and on sign-out. */
+/** While signed out, clear any account's prompt but keep the anonymous sign-up handoff. */
+export function clearOwnedPendingPrompt(): void {
+  const pending = readStored();
+  if (pending && pending.ownerId !== null) clearPendingPrompt();
+}
+
+/** Clear a prompt after a successful build or when it is dismissed. */
 export function clearPendingPrompt(): void {
   try {
     localStorage.removeItem(KEY);

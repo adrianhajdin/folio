@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { classCandidates, compileSiteCss } from "./css";
+import { classCandidates, compileClassesCss, compileSiteCss } from "./css";
 import { renderSiteDocument } from "./render";
+import { sanitizeSectionHtml } from "./sanitize";
 import { buildSampleSite } from "./sample";
 import { contrastRatio, DEFAULT_THEME, onAccent, themeToCss } from "./theme";
 import { TEST_IMAGE_HOST } from "./test-utils/invariants";
@@ -144,6 +145,26 @@ describe("compileSiteCss", () => {
     const css = await compileSiteCss([section(`<div class="bg-[url(https://evil.example/x.png)] p-4">x</div>`)]);
     expect(css).not.toContain("evil");
     expect(css).not.toContain("url(");
+  });
+
+  it("drops variants outside the selector expansion budget on both CSS paths", async () => {
+    const rejected = [
+      "[&>p]:[&>p]:[&>p]:[&>p]:underline",
+      "group-[&.a,&.b]:[&>p,&>a]:underline",
+      "marker:marker:underline",
+      `${"hover:".repeat(9)}underline`,
+    ];
+    const allowed = ["sm:[&>p]:underline", "group-[.is-active]:block", "[scrollbar-width:none]", "min-[400px]:grid"];
+    const html = `<p class="${[...rejected, ...allowed].join(" ")}">x</p>`;
+    const clean = sanitizeSectionHtml(html, opts);
+    expect(classCandidates(html)).toEqual(allowed);
+    expect(clean.html).toBe(`<p class="${allowed.join(" ").replace("&>", "&amp;&gt;")}">x</p>`);
+
+    const css = await compileClassesCss([...rejected, ...allowed]);
+    expect(css).toBe(await compileClassesCss(allowed));
+    expect(css).toContain("text-decoration-line:underline");
+    expect(css).toContain("scrollbar-width:none");
+    expect(css).toContain(".is-active");
   });
 
   it("only includes classes from visible sections, and none from earlier calls", async () => {

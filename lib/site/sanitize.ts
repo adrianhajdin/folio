@@ -42,6 +42,46 @@ const CLASS_CHARS = /^[A-Za-z0-9_\-:/.[\]#%(),!@&>*=+~'"]+$/;
 /** Anything in an arbitrary value that could make the page load something, or break out of it. */
 const CLASS_BANNED = ["url(", "image-set(", "image(", "src(", "cross-fade(", "element(", "@import", "//", "expression("];
 const MAX_CLASS_LENGTH = 120;
+const MAX_VARIANTS = 8;
+const MAX_SELECTOR_COPIES = 8;
+
+/** Bound the work Tailwind's nesting pass can do before CSS optimization. */
+function hasBoundedVariants(token: string): boolean {
+  const closers: string[] = [];
+  let quote = "";
+  let start = 0;
+  let variants = 0;
+  let copies = 1;
+
+  // Like Tailwind's candidate parser, split only on top-level colons. Braces
+  // and escapes are already excluded by CLASS_CHARS.
+  for (let i = 0; i < token.length; i++) {
+    const char = token[i];
+    if (quote) {
+      if (char === quote) quote = "";
+    } else if (char === "'" || char === '"') {
+      quote = char;
+    } else if (char === "[" || char === "(") {
+      closers.push(char === "[" ? "]" : ")");
+    } else if (char === "]" || char === ")") {
+      if (closers.pop() !== char) return false;
+    } else if (char === ":" && closers.length === 0) {
+      if (++variants > MAX_VARIANTS) return false;
+      const variant = token.slice(start, i);
+      start = i + 1;
+
+      // Each & or list entry can copy the whole parent selector. Charge for
+      // both conservatively, including inside functions and compound variants.
+      // Tailwind's marker and selection variants also emit multiple rules.
+      const branches = /(?:^|-)marker(?:\/|$)/.test(variant) ? 4
+        : /(?:^|-)selection(?:\/|$)/.test(variant) ? 2 : 1;
+      copies *= branches * (1 + (variant.match(/[&,]/g)?.length ?? 0));
+      if (copies > MAX_SELECTOR_COPIES) return false;
+    }
+  }
+
+  return !quote && closers.length === 0;
+}
 
 export type SanitizeOptions = {
   /** Hostname uploaded images may come from. Defaults to `NEXT_PUBLIC_BLOB_HOST`. Unset means no uploaded images. */
@@ -120,7 +160,7 @@ export function isAllowedImageSrc(raw: string, imageHost: string | undefined): b
 export function isSafeClass(token: string): boolean {
   if (token.length > MAX_CLASS_LENGTH || !CLASS_CHARS.test(token)) return false;
   const lower = token.toLowerCase();
-  return !CLASS_BANNED.some((bad) => lower.includes(bad));
+  return !CLASS_BANNED.some((bad) => lower.includes(bad)) && hasBoundedVariants(token);
 }
 
 const isExternal = (href: string) => /^https?:/i.test(href);

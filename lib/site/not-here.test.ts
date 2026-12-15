@@ -15,11 +15,19 @@ describe("notHereDocument", () => {
     expect(notHereDocument("maya", "offline", origin)).toContain("isn’t live");
   });
 
-  it("has no JavaScript and escapes the name", () => {
-    const doc = notHereDocument(`"><script>alert(1)</script>`, "invalid", origin);
-    expect(doc).not.toMatch(/<script/i);
+  it("has no JavaScript", () => {
     for (const state of ["free", "offline", "invalid"] as const) {
       expect(notHereDocument("maya", state, origin)).not.toMatch(/<script|\son\w+=/i);
     }
+  });
+
+  it("escapes a hostile name wherever it shows it", () => {
+    const hostile = `"><script>alert(1)</script>`;
+    for (const state of ["free", "offline"] as const) {
+      const doc = notHereDocument(hostile, state, origin);
+      expect(doc).toContain("&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;");
+      expect(doc).not.toMatch(/<script/i);
+    }
+    expect(notHereDocument(hostile, "invalid", origin)).not.toMatch(/<script/i);
   });
 });

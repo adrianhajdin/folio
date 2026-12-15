@@ -101,10 +101,11 @@ export async function publishDraft({ siteId, scope, revision, slug: wanted }: Pu
   const now = new Date();
 
   try {
-    // Conditional on the revision and the name, so a save or a rename that
-    // landed during the CSS compile isn't published over.
+    // Conditional on the revision, the name and the first publish, so a save, a
+    // rename or another publish that landed during the CSS compile isn't
+    // published over, and only one publish can count as the first.
     const { count } = await db.site.updateMany({
-      where: { id: siteId, ...scope, revision, slug: row.slug },
+      where: { id: siteId, ...scope, revision, slug: row.slug, firstPublishedAt: row.firstPublishedAt },
       data: {
         slug,
         published: snapshot as unknown as Prisma.InputJsonValue,
@@ -126,15 +127,25 @@ export async function publishDraft({ siteId, scope, revision, slug: wanted }: Pu
   };
 }
 
-/** Takes the site offline. The draft and the name stay. Returns the name, for the cache. */
+/** Reads and writes that race a rename try again this many times. */
+const ATTEMPTS = 3;
+
+/**
+ * Takes the site offline. The draft and the name stay. Returns the name it
+ * had when it went offline, for the cache.
+ */
 export async function unpublishSite(siteId: string, scope: SiteScope): Promise<{ ok: true; slug: string | null } | { ok: false }> {
-  const row = await db.site.findFirst({ where: { id: siteId, ...scope }, select: { slug: true } });
-  if (!row) return { ok: false };
-  await db.site.updateMany({
-    where: { id: siteId, ...scope },
-    data: { published: Prisma.DbNull, publishedAt: null },
-  });
-  return { ok: true, slug: row.slug };
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const row = await db.site.findFirst({ where: { id: siteId, ...scope }, select: { slug: true } });
+    if (!row) return { ok: false };
+    // Only if the name is still the one read, so the name returned is the one taken offline.
+    const { count } = await db.site.updateMany({
+      where: { id: siteId, ...scope, slug: row.slug },
+      data: { published: Prisma.DbNull, publishedAt: null },
+    });
+    if (count === 1) return { ok: true, slug: row.slug };
+  }
+  return { ok: false };
 }
 
 export type SlugChangeResult =
@@ -143,17 +154,20 @@ export type SlugChangeResult =
 
 /** Gives the site a new name. The old one stops working at once and is free for anyone. */
 export async function changeSlug(siteId: string, scope: SiteScope, slug: string): Promise<SlugChangeResult> {
-  const row = await db.site.findFirst({ where: { id: siteId, ...scope }, select: { slug: true } });
-  if (!row) return { ok: false, reason: "not_found" };
-  if (row.slug === slug) return { ok: true, previous: slug, slug };
-  try {
-    const { count } = await db.site.updateMany({ where: { id: siteId, ...scope }, data: { slug } });
-    if (count !== 1) return { ok: false, reason: "not_found" };
-  } catch (error) {
-    if (isUniqueViolation(error)) return { ok: false, reason: "taken" };
-    throw error;
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const row = await db.site.findFirst({ where: { id: siteId, ...scope }, select: { slug: true } });
+    if (!row) return { ok: false, reason: "not_found" };
+    if (row.slug === slug) return { ok: true, previous: slug, slug };
+    try {
+      // Only if the name is still the one read, so `previous` is the name actually given up.
+      const { count } = await db.site.updateMany({ where: { id: siteId, ...scope, slug: row.slug }, data: { slug } });
+      if (count === 1) return { ok: true, previous: row.slug, slug };
+    } catch (error) {
+      if (isUniqueViolation(error)) return { ok: false, reason: "taken" };
+      throw error;
+    }
   }
-  return { ok: true, previous: row.slug, slug };
+  return { ok: false, reason: "not_found" };
 }
 
 /** Free for this site: nobody has it, or this site already does. */

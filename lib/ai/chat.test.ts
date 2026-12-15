@@ -10,7 +10,7 @@ import type { Site } from "@/lib/site/types";
 const respond = vi.fn();
 vi.mock("./openai", () => ({ respond: (...args: unknown[]) => respond(...args) }));
 
-const { checkElementHtml, runChatEdit, themePatch } = await import("./chat");
+const { checkElementHtml, elementTooBig, runChatEdit, themePatch } = await import("./chat");
 
 const ctx = { userId: "user_1", siteId: "site_1", traceId: "trace_1", model: "fast" };
 
@@ -148,5 +148,26 @@ describe("checkElementHtml", () => {
     expect(checkElementHtml("<p>a</p><p>b</p>").ok).toBe(false);
     expect(checkElementHtml("just text").ok).toBe(false);
     expect(checkElementHtml("<script>x</script>").ok).toBe(false);
+  });
+});
+
+describe("elementTooBig", () => {
+  const big = (bytes: number) => `<p>${"a".repeat(bytes)}</p>`;
+
+  it("allows an element that keeps the section and page within limits", () => {
+    const s = site();
+    expect(elementTooBig(s, s.sections[0], "<p>Designer</p>", big(1000))).toBeNull();
+    expect(elementTooBig(s, s.sections[0], big(60 * 1024), "<p>short</p>")).toBeNull();
+  });
+
+  it("refuses one that would make its section too large", () => {
+    const s = site();
+    expect(elementTooBig(s, s.sections[0], "<p>Designer</p>", big(50 * 1024))).toMatch(/section too large/);
+  });
+
+  it("refuses one that would make the page too large", () => {
+    const s = site();
+    const full = { ...s, sections: [...s.sections, ...Array.from({ length: 4 }, (_, i) => ({ ...s.sections[1], id: `s_${i}`, html: big(49 * 1024) }))] };
+    expect(elementTooBig(full, full.sections[0], "<p>Designer</p>", big(10 * 1024))).toMatch(/page too large/);
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { normalizeImageHost } from "@/lib/site/sanitize";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, NOT_AN_IMAGE_MESSAGE, sniffImageType, TOO_BIG_MESSAGE, type ImageKind } from "./rules";
 
@@ -55,6 +55,8 @@ export async function storeImage(bytes: Uint8Array, kind: ImageKind): Promise<st
   // A token for one store and a host for another would save images that are then removed.
   if (new URL(blob.url).hostname !== host) {
     console.error(`Uploaded to ${new URL(blob.url).hostname}, but NEXT_PUBLIC_BLOB_HOST is ${host}.`);
+    // Nothing will ever show it, so don't leave it behind.
+    await del(blob.url).catch((error) => console.error("Couldn't delete the stray upload", error));
     throw new ImageError(STORAGE_MISSING_MESSAGE, 503);
   }
   return blob.url;

@@ -144,8 +144,9 @@ const anchorId = (name: string, index: number) => {
 export function sectionAnchors(brief: Brief): string[] {
   const seen = new Set<string>();
   return brief.sections.map((s, i) => {
-    let id = anchorId(s.name, i);
-    if (seen.has(id)) id = `${id}-${i + 1}`;
+    const base = anchorId(s.name, i);
+    let id = base;
+    for (let n = i + 1; seen.has(id); n++) id = `${base}-${n}`;
     seen.add(id);
     return id;
   });
@@ -212,16 +213,18 @@ export async function writeSection(ctx: BuildContext, brief: Brief, index: numbe
       input += "\n\nYour last answer was cut off or empty. Answer with the complete section.";
       continue;
     }
-    if (usesTemplatePhoto(out.html)) {
+    const inserted = insertSection(scratch, { name: planned.name, html: out.html });
+    if (!inserted.ok) {
+      input += `\n\nYour last answer was rejected: ${inserted.error.message} Write the section again.`;
+      continue;
+    }
+    const section = inserted.site.sections[0];
+    // Checked after cleaning, which decodes the HTML, so an encoded path can't slip through.
+    if (usesTemplatePhoto(section.html)) {
       input += "\n\nYour last answer used a photo from the template. The template is only a visual reference: write the section again with no images.";
       continue;
     }
-    const inserted = insertSection(scratch, { name: planned.name, html: out.html });
-    if (inserted.ok) {
-      const section = inserted.site.sections[0];
-      return { ok: true, name: section.name, html: section.html };
-    }
-    input += `\n\nYour last answer was rejected: ${inserted.error.message} Write the section again.`;
+    return { ok: true, name: section.name, html: section.html };
   }
   return { ok: false };
 }

@@ -153,6 +153,25 @@ export function checkElementHtml(html: string): { ok: true; html: string } | { o
   return { ok: true, html: clean };
 }
 
+const bytes = (html: string) => new TextEncoder().encode(html).length;
+
+/**
+ * Whether swapping `before` for `after` would take the section or the page
+ * past the limits the editor's replay enforces. The element is spliced in by
+ * the editor (it needs a DOM), so this works from sizes: near enough, and the
+ * replay still checks the real result.
+ */
+export function elementTooBig(site: Site, section: Site["sections"][number] | undefined, before: string, after: string): string | null {
+  const growth = bytes(after) - bytes(before);
+  if (growth <= 0) return null;
+  if (section && bytes(section.html) + growth > LIMITS.sectionBytes) {
+    return "That would make the section too large. Make the element shorter.";
+  }
+  const total = site.sections.reduce((sum, s) => sum + bytes(s.html), 0);
+  if (total + growth > LIMITS.siteBytes) return "That would make the page too large. Make the element shorter.";
+  return null;
+}
+
 type Run = {
   site: Site;
   target: ChatTarget;
@@ -192,6 +211,8 @@ function runTool(run: Run, name: string, rawArgs: string): string {
     const checked = checkElementHtml(String(args.html));
     if (!checked.ok) return refused(checked.message);
     const section = run.site.sections.find((s) => s.id === target.sectionId);
+    const tooBig = elementTooBig(run.site, section, target.html, checked.html);
+    if (tooBig) return refused(tooBig);
     const op: SiteOp = { op: "updateElement", sectionId: target.sectionId, path: target.path, html: checked.html };
     const change: Change = {
       kind: "section_update",

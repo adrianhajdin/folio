@@ -31,6 +31,12 @@ export type BuildEvent =
       css: string;
       /** The classes `css` covers. */
       classes: string[];
+      /**
+       * Proof for a section retry that it belongs to this build. Comes with
+       * the sections, since a build that put none on the page gave its AI edit
+       * back, and then its retries aren't free.
+       */
+      retryPass: string;
     }
   | { type: "section_failed"; index: number; name: string }
   | { type: "done"; sections: number; failed: number; durationMs: number }
@@ -46,6 +52,8 @@ export type RetrySectionRequest = {
   prompt: string;
   template: Template | null;
   brief: Brief;
+  /** From the build's `brief` event. */
+  retryPass: string;
   index: number;
   /** Classes the canvas CSS already covers, so the reply's CSS covers them too. */
   classes: string[];

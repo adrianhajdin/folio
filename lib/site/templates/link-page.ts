@@ -51,7 +51,7 @@ const HEADER = `
 const LINK_ROW = "flex min-h-16 items-center gap-4 rounded-full px-5 py-3";
 
 const LINK_LIST = [
-  ["#classes", "🧑‍🍳", "Book a sourdough class", "Sun 25 Jan · 2 places left"],
+  ["#classes", "🧑‍🍳", "Book a sourdough class", "Sun 24 Jan · 2 places left"],
   ["mailto:hello@bara.example", "☕", "Wholesale for cafés", "Daily loaves for 9 cafés across Edinburgh"],
   ["https://bara.example/newsletter", "✉️", "Get the Monday bake list by email", "Goes out at 9am when preorders open"],
   ["https://bara.example/gift", "🎁", "Gift a Bake-day box", "£18, collect or local delivery"],
@@ -180,7 +180,7 @@ const CLASSES = `
     <div class="p-5 sm:p-6">
       <p class="inline-flex items-center rounded-full bg-accent px-3 py-1 text-[13px] font-bold text-on-accent">6 places · 2 left</p>
       <h2 class="mt-4 ${TITLE}">Sourdough from scratch</h2>
-      <p class="mt-2 text-[15px] font-bold">Sun 25 January 2027 · 9am–1pm · £65</p>
+      <p class="mt-2 text-[15px] font-bold">Sun 24 January 2027 · 9am–1pm · £65</p>
       <p class="mt-3 text-[15px] leading-relaxed text-muted">Mix, shape and bake your own loaf, and take home a jar of Bara's 7-year-old starter, Morag.</p>
       <a href="https://bara.example/classes" target="_blank" class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full border-2 border-fg px-6 font-bold transition-colors hover:bg-fg hover:text-surface">Book a place</a>
     </div>

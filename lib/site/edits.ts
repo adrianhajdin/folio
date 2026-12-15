@@ -29,9 +29,15 @@ export const EDITOR_CLASSES = [
   ...SPOT_IMAGE_CLASSES, ...SPOT_CLASSES,
 ] as const;
 
-/** Removes every class in `group` (base variant only; `md:font-bold` stays) and adds `add`. */
+/** `font-bold`, also when marked important (`font-bold!`, or the older `!font-bold`). */
+const baseOf = (token: string) => token.replace(/^!|!$/, "");
+
+/**
+ * Removes every class in `group`, important ones too (base variant only;
+ * `md:font-bold` stays), and adds `add`.
+ */
 function swap(tokens: readonly string[], group: readonly string[], add: string | null): string[] {
-  const kept = tokens.filter((t) => !group.includes(t));
+  const kept = tokens.filter((t) => !group.includes(t) && !group.includes(baseOf(t)));
   return add ? [...kept, add] : kept;
 }
 

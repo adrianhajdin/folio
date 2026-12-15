@@ -48,11 +48,17 @@ export type SaveRequest = {
   pushPrevious: boolean;
   /** The latest hand edit since the last save, for `site_edited`. */
   editKind: SiteEditKind | null;
+  /**
+   * The account the editor was opened in: a team's id, or null for the
+   * person's own. A new site is only ever created in that account.
+   */
+  account: string | null;
 };
 
 export type SaveResponse =
   | { ok: true; revision: number; versionId: number | null }
-  | { ok: false; reason: "conflict" | "not_found" | "invalid" | "signed_out" | "error"; message: string };
+  /** `account`: a new site, and another account is active now. Saving works again once they switch back. */
+  | { ok: false; reason: "conflict" | "not_found" | "invalid" | "signed_out" | "account" | "error"; message: string };
 
 /**
  * Autosave. The content is cleaned again through the site functions before
@@ -60,14 +66,16 @@ export type SaveResponse =
  * sends `site_edited`, at most once a minute per site.
  *
  * Anyone who can open the site can save it: its owner, or anyone on its team.
- * The first save of a new site creates it in the account active right now.
+ * The first save of a new site creates it in the account the editor was
+ * opened in, and only while that account is still the active one.
  */
 export async function saveSite(request: SaveRequest): Promise<SaveResponse> {
   const actor = await currentActor();
   if (!actor) return { ok: false, reason: "signed_out", message: "You’re signed out. Sign in again to keep saving." };
 
-  const { siteId, baseRevision, keep, pushPrevious, editKind } = request ?? {};
+  const { siteId, baseRevision, keep, pushPrevious, editKind, account } = request ?? {};
   if (
+    (account !== null && (typeof account !== "string" || !SITE_ID.test(account))) ||
     typeof siteId !== "string" ||
     !SITE_ID.test(siteId) ||
     siteId === DEMO_SITE_ID ||
@@ -86,6 +94,14 @@ export async function saveSite(request: SaveRequest): Promise<SaveResponse> {
   try {
     const access = await siteAccess(siteId, actor);
     if (access.kind === "denied") return { ok: false, reason: "not_found", message: "This site no longer exists." };
+    // A new site goes to the account the editor showed, never to one switched to in another tab since.
+    if (access.kind === "missing" && account !== actor.orgId) {
+      return {
+        ok: false,
+        reason: "account",
+        message: `You started this site in ${account ? "a team" : "your personal account"}, but another account is active now. Switch back with the account menu to save it.`,
+      };
+    }
     const scope = access.kind === "allowed" ? access.scope : activeScope(actor);
     const saved = await saveDraft({
       siteId,
@@ -102,8 +118,15 @@ export async function saveSite(request: SaveRequest): Promise<SaveResponse> {
         : { ok: false, reason: "not_found", message: "This site no longer exists." };
     }
 
-    if (isSiteEditKind(editKind) && (await claimEditEvent(siteId, scope))) {
-      await capture("site_edited", { distinctId: userId, properties: { site_id: siteId, kind: editKind } });
+    // The draft is stored: nothing after this may turn the save into a failure the editor would retry.
+    if (isSiteEditKind(editKind)) {
+      try {
+        if (await claimEditEvent(siteId, scope)) {
+          await capture("site_edited", { distinctId: userId, properties: { site_id: siteId, kind: editKind } });
+        }
+      } catch (error) {
+        console.error(`Could not record an edit of site ${siteId}`, error);
+      }
     }
     return { ok: true, revision: saved.revision, versionId: saved.versionId };
   } catch (error) {

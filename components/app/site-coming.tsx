@@ -4,7 +4,8 @@ import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import type { Template } from "@/lib/analytics/events";
-import { claimPendingPrompt, PENDING_PROMPT_KEY, readPendingPrompt } from "@/lib/pending-prompt";
+import { pill } from "@/components/pill";
+import { claimPendingPrompt, clearPendingPrompt, markPendingPromptTried, PENDING_PROMPT_KEY, readPendingPrompt } from "@/lib/pending-prompt";
 
 const TEMPLATE_LABELS: Record<Template, string> = {
   portfolio: "Portfolio",
@@ -26,7 +27,9 @@ const getServerSnapshot = () => undefined;
 /**
  * On the dashboard: a prompt waiting from the landing page goes straight to
  * the editor, which builds the site from it. Without one, shows `children`
- * (the list of sites).
+ * (the list of sites). If the editor already tried that prompt and the build
+ * didn't finish, shows the sites with the prompt offered above them instead,
+ * so a failed build never keeps anyone from their sites.
  */
 export function SiteComing({ children }: { children: ReactNode }) {
   const { isLoaded, userId } = useAuth();
@@ -41,13 +44,45 @@ export function SiteComing({ children }: { children: ReactNode }) {
 
   // The first account to open a prompt written before sign-up owns it from then on.
   useEffect(() => {
-    if (!userId || !pending) return;
+    if (!userId || !pending || pending.tried) return;
     if (pending.ownerId === null) claimPendingPrompt(userId);
     router.replace("/editor/new");
   }, [userId, pending, router]);
 
   // On the server, and until Clerk loads, there's no prompt to know of: show the sites.
   if (!pending) return children;
+
+  if (pending.tried) {
+    return (
+      <>
+        <aside
+          aria-label="Your site from the landing page"
+          className="mx-auto mt-8 flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] border border-line bg-white p-[18px] shadow-[0_18px_40px_-34px_rgba(16,70,34,.5)]"
+        >
+          <div className="min-w-0 flex-1 basis-[280px]">
+            <p className="m-0 font-semibold">Your site from the landing page isn’t built yet.</p>
+            <p className="m-0 mt-1 line-clamp-1 text-[13.5px] text-muted">“{pending.prompt}”</p>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" className={pill("light", { size: "sm" })} onClick={() => clearPendingPrompt()}>
+              Dismiss
+            </button>
+            <button
+              type="button"
+              className={pill("green", { size: "sm" })}
+              onClick={() => {
+                markPendingPromptTried(false);
+                router.push("/editor/new");
+              }}
+            >
+              Build it now
+            </button>
+          </div>
+        </aside>
+        {children}
+      </>
+    );
+  }
 
   // A prompt is waiting: on the way to the editor.
   return (

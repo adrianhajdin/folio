@@ -6,6 +6,7 @@ import { limited, writeBrief, writeSection, type BuildContext, type WrittenSecti
 import type { BuildEvent, BuildRefusal } from "@/lib/ai/build-events";
 import { aiErrorMessage, firstDraftModel, getOpenAI } from "@/lib/ai/openai";
 import { allow } from "@/lib/ai/rate-limit";
+import { signRetryPass } from "@/lib/ai/retry-pass";
 import { refundAiEdit, reserveAiEdit } from "@/lib/ai/usage";
 import { AI_ALLOWANCE, currentPlan } from "@/lib/billing/plan";
 import { limitMessage } from "@/lib/billing/plans";
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
   }
   if (!allow("build", userId)) return fail(429, "You’ve started a lot of builds in the last hour. Try again a bit later.");
 
-  const plan = currentPlan(has);
+  const plan = await currentPlan({ userId, orgId, has });
   const reserved = await reserveAiEdit(userId, plan, AI_ALLOWANCE[plan]);
   if (!reserved.ok) return fail(402, limitMessage(reserved.limit), { limit: reserved.limit });
   let refunded = false;
@@ -115,6 +116,7 @@ export async function POST(request: Request) {
           return;
         }
         send({ type: "brief", brief });
+        const retryPass = signRetryPass({ userId, siteId, traceId: ctx.traceId, brief, prompt, template });
 
         // The server's own copy, so the page-wide limits are checked as sections arrive.
         const made = createSite({ id: siteId, ownerId: userId, theme: brief.theme, page: brief.page });
@@ -143,7 +145,7 @@ export async function POST(request: Request) {
           built++;
           const section = site.sections.at(-1)!;
           const { css, classes } = await canvasCss(site.sections.map((s) => s.html));
-          send({ type: "section", index, name: section.name, html: section.html, css, classes });
+          send({ type: "section", index, name: section.name, html: section.html, css, classes, retryPass });
         }
 
         if (!built) {

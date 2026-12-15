@@ -68,15 +68,26 @@ export function useBuild({
   }, []);
   const [slots, setSlotsState] = useState<Slot[]>([]);
   const slotsRef = useRef<Slot[]>([]);
-  const run = useRef<{ prompt: string; template: Template | null; brief: Brief | null; traceId: string | null }>({
-    prompt: "",
-    template: null,
-    brief: null,
-    traceId: null,
-  });
+  /** The current build. `id` changes with every build, so answers meant for an earlier one are dropped. */
+  const run = useRef<{
+    id: number;
+    prompt: string;
+    template: Template | null;
+    brief: Brief | null;
+    traceId: string | null;
+    retryPass: string | null;
+  }>({ id: 0, prompt: "", template: null, brief: null, traceId: null, retryPass: null });
   const abort = useRef<AbortController | null>(null);
+  /** Section retries in flight, cancelled when a new build starts. */
+  const retries = useRef(new Set<AbortController>());
 
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    const pending = retries.current;
+    return () => {
+      abort.current?.abort();
+      for (const c of pending) c.abort();
+    };
+  }, []);
 
   const setSlots = useCallback((update: (slots: Slot[]) => Slot[]) => {
     slotsRef.current = update(slotsRef.current);
@@ -148,6 +159,7 @@ export function useBuild({
           return;
         }
         case "section":
+          run.current.retryPass = event.retryPass;
           if (place(event.index, event.name, event.html, event.css, event.classes, false)) {
             say({ kind: "card", lines: [{ tool: "insertSection", text: `Added “${event.name}”` }] });
           } else {
@@ -187,9 +199,11 @@ export function useBuild({
   const start = useCallback(
     async (prompt: string, template: Template | null): Promise<boolean> => {
       abort.current?.abort();
+      for (const c of retries.current) c.abort();
+      retries.current.clear();
       const controller = new AbortController();
       abort.current = controller;
-      run.current = { prompt, template, brief: null, traceId: null };
+      run.current = { id: run.current.id + 1, prompt, template, brief: null, traceId: null, retryPass: null };
       setSlots(() => []);
       setStatus("planning");
       say({ kind: "user", text: preview(prompt) });
@@ -249,22 +263,33 @@ export function useBuild({
    */
   const retry = useCallback(
     async (index: number) => {
-      const { brief, traceId, prompt, template } = run.current;
+      const { id, brief, traceId, prompt, template, retryPass } = run.current;
       const slot = slotsRef.current.find((s) => s.index === index);
       if (!brief || !traceId || !slot || slot.state === "retrying") return;
+      if (!retryPass) {
+        onNotice("Nothing from that build reached the page, so it didn’t use an AI edit. Describe your site again to start over.");
+        return;
+      }
       setSlot(index, { state: "retrying" });
-      const request: RetrySectionRequest = { siteId, traceId, prompt, template, brief, index, classes: knownClasses() };
+      const request: RetrySectionRequest = { siteId, traceId, prompt, template, brief, retryPass, index, classes: knownClasses() };
+      const controller = new AbortController();
+      retries.current.add(controller);
       let result: RetrySectionResponse;
       try {
         const response = await fetch("/api/build/section", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(request),
+          signal: controller.signal,
         });
         result = (await response.json()) as RetrySectionResponse;
       } catch {
         result = { ok: false, message: "Couldn’t reach the server. Check your connection and try again." };
+      } finally {
+        retries.current.delete(controller);
       }
+      // A new build started meanwhile: this answer belongs to the old one, whose slots are gone.
+      if (controller.signal.aborted || run.current.id !== id) return;
       if (result.ok && place(index, result.name, result.html, result.css, result.classes, statusRef.current === "done")) {
         say({ kind: "card", lines: [{ tool: "insertSection", text: `Added “${result.name}”` }] });
         return;

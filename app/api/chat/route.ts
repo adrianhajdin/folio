@@ -99,7 +99,7 @@ export async function POST(request: Request) {
     return reply({ ok: false, message: "That’s a lot of requests in the last hour. Wait a bit, or edit by hand: that’s always free." }, 429);
   }
 
-  const plan = currentPlan(has);
+  const plan = await currentPlan({ userId, orgId, has });
   const reserved = await reserveAiEdit(userId, plan, AI_ALLOWANCE[plan]);
   if (!reserved.ok) return reply({ ok: false, message: limitMessage(reserved.limit), limit: reserved.limit }, 402);
 

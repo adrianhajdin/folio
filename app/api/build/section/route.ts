@@ -5,14 +5,16 @@ import { writeSection, type BuildContext } from "@/lib/ai/build";
 import type { RetrySectionResponse } from "@/lib/ai/build-events";
 import { aiErrorMessage, firstDraftModel, getOpenAI } from "@/lib/ai/openai";
 import { allow } from "@/lib/ai/rate-limit";
+import { checkRetryPass } from "@/lib/ai/retry-pass";
 import { MAX_PROMPT_LENGTH } from "@/lib/pending-prompt";
 import { canvasCss, MAX_CANVAS_CLASSES } from "@/lib/site/canvas-css";
 
 /**
  * POST /api/build/section: "Try again" on a section the build couldn't write.
  * Part of the first build, so it uses the same model and joins the build's trace.
- * The build already cost its AI edit, so a retry costs nothing; the rate limit
- * below keeps it from being used as free AI.
+ * The build already cost its AI edit, so a retry costs nothing: only a request
+ * with the retry pass the build signed (lib/ai/retry-pass.ts) is written, and
+ * the rate limit below caps how often.
  */
 
 export const maxDuration = 120;
@@ -40,6 +42,9 @@ export async function POST(request: Request) {
   }
   if ((index as number) < 0 || (index as number) >= brief.sections.length) {
     return reply({ ok: false, message: "That section isn’t in the plan." }, 400);
+  }
+  if (!checkRetryPass(body?.retryPass, { userId, siteId, traceId, brief, prompt, template })) {
+    return reply({ ok: false, message: "That build has expired, so its sections can’t be retried for free. Ask the agent for the section instead." }, 403);
   }
   if (!allow("sectionRetry", userId)) {
     return reply({ ok: false, message: "That’s a lot of retries. Wait a bit and try again." }, 429);

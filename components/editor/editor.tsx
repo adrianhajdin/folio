@@ -9,11 +9,11 @@ import { Paywall } from "@/components/billing/paywall";
 import { LogoMark } from "@/components/logo";
 import type { PaywallReason, Template } from "@/lib/analytics/events";
 import type { AiLimit, AiUsage } from "@/lib/billing/plans";
-import { claimPendingPrompt, clearPendingPrompt, readPendingPrompt } from "@/lib/pending-prompt";
+import { claimPendingPrompt, clearPendingPrompt, markPendingPromptTried, readPendingPrompt } from "@/lib/pending-prompt";
 import { applySiteOps, type SiteOp } from "@/lib/site/batch";
 import { withAlign, withBold, withHidden, withItalic } from "@/lib/site/edits";
 import { importImageLink, uploadImageFile } from "@/lib/images/client";
-import { classTokens, editElement, inspectElement, sectionClasses, setClasses, targetLabel } from "@/lib/site/element-edit";
+import { classTokens, editElement, elementHtml, inspectElement, sectionClasses, setClasses, targetLabel } from "@/lib/site/element-edit";
 import { imageKindOf, isSpot, placeImage } from "@/lib/site/images";
 import {
   deleteSection,
@@ -154,6 +154,7 @@ export function Editor({
   fromLanding = false,
   usage,
   team = false,
+  account = null,
   canManage = true,
 }: {
   initialSite: Site;
@@ -175,6 +176,8 @@ export function Editor({
   usage?: AiUsage & { planId: string | null };
   /** The site belongs to a team (a Clerk organization) rather than to one person. */
   team?: boolean;
+  /** That team's id, or null for the person's own account. A new site is created there and nowhere else. */
+  account?: string | null;
   /**
    * May publish, unpublish and rename it: always on a personal site, only
    * admins on a team site. Everyone on the team can still edit it.
@@ -223,6 +226,8 @@ export function Editor({
     saved,
     initialSite,
     onBlocked: onSaveBlocked,
+    account,
+    onWaiting: showToast,
   });
   const { noteEdit } = autosave;
   const published = usePublish({ siteId: site.id, initial: publish, flush: autosave.flush, getRevision: autosave.getRevision });
@@ -312,6 +317,14 @@ export function Editor({
   const followKey = useCallback((key: string) => setFollow((f) => ({ key, n: (f?.n ?? 0) + 1 })), []);
 
   const [editsLeft, setEditsLeft] = useState(usage?.left ?? 0);
+  // A refresh (after upgrading, say) brings new numbers from the server: take them, keeping
+  // the editor and its history. Between refreshes, the AI's answers keep the count.
+  const serverUsage = usage ? `${usage.plan}:${usage.left}` : null;
+  const [seenUsage, setSeenUsage] = useState(serverUsage);
+  if (serverUsage !== seenUsage) {
+    setSeenUsage(serverUsage);
+    setEditsLeft(usage?.left ?? 0);
+  }
   const [paywall, setPaywall] = useState<PaywallReason | null>(null);
   const free = usage?.plan !== "pro";
   /** Out of AI edits: the agent has said so; Free also gets the paywall. */
@@ -412,6 +425,8 @@ export function Editor({
     const pending = readPendingPrompt(userId);
     if (!pending) return;
     if (pending.ownerId === null) claimPendingPrompt(userId);
+    // If this build fails, the dashboard offers the prompt rather than sending them back here.
+    markPendingPromptTried(true);
     template.current = pending.template;
     // Starting the build is a request to the server; its state updates belong after this effect.
     queueMicrotask(() => void startBuild(pending.prompt));
@@ -488,6 +503,9 @@ export function Editor({
         showToast("That part of the page changed. Select it again.");
         return;
       }
+      // What the section and the element were when the upload began, to find the same image after it.
+      const sectionBefore = historyRef.current.site.sections.find((s) => s.id === target.sectionId)?.html;
+      const elementBefore = elementHtml(historyRef.current.site, target.sectionId, path);
       uploadingRef.current = true;
       setUploading(target);
       setSelection(target);
@@ -498,7 +516,15 @@ export function Editor({
         showToast(result.message);
         return;
       }
-      // The page may have changed during the upload: placeImage refuses anything that isn't an image or spot.
+      // The section may have changed during the upload (undo, say), so the same path can now point at
+      // another image. Edits elsewhere on the page don't matter; a different element here does.
+      const now = historyRef.current.site;
+      const sectionNow = now.sections.find((s) => s.id === target.sectionId)?.html;
+      if (sectionNow !== sectionBefore && elementHtml(now, target.sectionId, path) !== elementBefore) {
+        showToast("That part of the page changed while the image uploaded. Select the image again and add it once more.");
+        return;
+      }
+      // placeImage still refuses anything that isn't an image or spot.
       const done = commit((s) => editElement(s, target.sectionId, path, (el) => placeImage(el, result.url)));
       if (done) showToast(kind === "photo" ? "Photo updated" : "Image updated", undoAction(done.site));
     },
@@ -636,8 +662,19 @@ export function Editor({
   const router = useRouter();
   const leaveToDashboard = useCallback(async () => {
     const ok = await autosave.flush();
-    if (ok || saveBlocked) router.push("/dashboard");
-    else showToast("Couldn’t save your last change. Check your connection and try again.");
+    if (ok) {
+      router.push("/dashboard");
+      return;
+    }
+    // Saving can't work here any more (another tab saved, say): leaving loses the changes, so they choose.
+    if (saveBlocked) {
+      showToast(`${saveBlocked} Leaving now loses your latest changes.`, {
+        label: "Leave anyway",
+        run: () => router.push("/dashboard"),
+      });
+      return;
+    }
+    showToast("Couldn’t save your last change. Check your connection and try again.");
   }, [autosave, saveBlocked, router, showToast]);
 
   // --- Publishing -----------------------------------------------------------
@@ -886,6 +923,7 @@ export function Editor({
 
         <div className={`min-h-0 min-w-0 ${preview ? "" : onMobile("page")}`}>
           <Canvas
+            locked={agent.busy}
             sections={site.sections}
             theme={theme}
             css={css}

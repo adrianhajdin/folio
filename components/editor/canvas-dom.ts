@@ -109,6 +109,24 @@ export function targetAt(node: EventTarget | null): { target: Target; el: Elemen
   return { target: { sectionId, path: null, kind: "section" }, el: wrapper };
 }
 
+/**
+ * Every text element and image on the canvas that a click would select, in
+ * page order, for moving the selection with the keyboard. Only what is shown.
+ */
+export function selectableTargets(doc: Document): { target: Target; el: Element }[] {
+  const out: { target: Target; el: Element }[] = [];
+  const seen = new Set<string>();
+  for (const el of doc.querySelectorAll(`[${SECTION_ATTR}] *`)) {
+    const hit = targetAt(el);
+    if (!hit || hit.el !== el || hit.target.kind === "section") continue;
+    const key = targetKey(hit.target);
+    if (seen.has(key) || !rectOf(el)) continue;
+    seen.add(key);
+    out.push(hit);
+  }
+  return out;
+}
+
 export function liveElement(doc: Document, target: Target): Element | null {
   const wrapper = doc.querySelector(`[${SECTION_ATTR}="${CSS.escape(target.sectionId)}"]`);
   if (!wrapper) return null;

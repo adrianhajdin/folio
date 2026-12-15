@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "New site · Folio" };
  * A new site, built by the AI from a prompt: the one waiting from the landing
  * page, or one typed in the chat. It is saved with its first change, and
  * the address then becomes /editor/[siteId], so nothing empty is stored for
- * a visit that never builds anything. It belongs to the account active now:
- * the person's, or their team's.
+ * a visit that never builds anything. It belongs to the account active now,
+ * the person's or their team's, and is only saved while that one still is.
  */
 export default async function NewSitePage() {
   const { userId, plan, actor } = await requireAccount();
@@ -32,6 +32,7 @@ export default async function NewSitePage() {
       fromLanding
       usage={usage}
       team={actor.orgId !== null}
+      account={actor.orgId}
       canManage={managesNewSite(actor)}
     />
   );

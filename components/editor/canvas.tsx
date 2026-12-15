@@ -14,6 +14,7 @@ import {
   rectOf,
   SECTION_ATTR,
   sameTarget,
+  selectableTargets,
   SLOT_ATTR,
   targetAt,
   targetKey,
@@ -70,12 +71,14 @@ type Props = {
   onPlaceholderAction?: (key: string, action: PlaceholderAction) => void;
   /** The image or photo spot an upload is running for: its toolbar shows progress. */
   uploading?: Target | null;
+  /** The agent is changing the page: text can't be edited in place until it's done. */
+  locked?: boolean;
   onDropImage?: (target: Target, image: DroppedImage) => void;
 };
 
 type Live = Pick<
   Props,
-  "interactive" | "selection" | "onSelect" | "onCommitText" | "onUndo" | "onNotice" | "onPlaceholderAction" | "onDropImage"
+  "interactive" | "selection" | "onSelect" | "onCommitText" | "onUndo" | "onNotice" | "onPlaceholderAction" | "onDropImage" | "locked"
 > & {
   scale: number;
 };
@@ -104,8 +107,17 @@ function placeholderHtml(p: Placeholder): string {
 
 type Block = { key: string; attr: string; html: string; state?: string };
 
-/** Puts the visible sections and placeholders into the canvas in order, touching only what changed. */
-function renderSections(doc: Document, sections: readonly Section[], placeholders: readonly Placeholder[]) {
+/**
+ * Puts the visible sections and placeholders into the canvas in order, touching
+ * only what changed. `beforeReplace` runs for each wrapper about to be refilled
+ * or removed.
+ */
+function renderSections(
+  doc: Document,
+  sections: readonly Section[],
+  placeholders: readonly Placeholder[],
+  beforeReplace: (wrapper: Element) => void,
+) {
   const main = doc.getElementById("folio-main");
   if (!main) return;
 
@@ -139,6 +151,7 @@ function renderSections(doc: Document, sections: readonly Section[], placeholder
     if (block.state) wrapper.setAttribute("data-state", block.state);
     // Saved HTML is already clean, and the iframe can't run scripts either way.
     if (rendered.get(wrapper) !== block.html) {
+      if (!isNew) beforeReplace(wrapper);
       wrapper.innerHTML = block.html;
       rendered.set(wrapper, block.html);
     }
@@ -152,7 +165,10 @@ function renderSections(doc: Document, sections: readonly Section[], placeholder
       setTimeout(() => first.removeAttribute(NEW_ATTR), 900);
     }
   }
-  for (const stale of existing.values()) stale.remove();
+  for (const stale of existing.values()) {
+    beforeReplace(stale);
+    stale.remove();
+  }
   settled.add(doc);
 }
 
@@ -204,6 +220,7 @@ export function Canvas(props: Props) {
       onNotice: props.onNotice,
       onPlaceholderAction: props.onPlaceholderAction,
       onDropImage: props.onDropImage,
+      locked: props.locked,
     };
   });
 
@@ -337,6 +354,14 @@ export function Canvas(props: Props) {
       doc,
       sections.filter((s) => !s.hidden),
       placeholders,
+      (wrapper) => {
+        // Text being edited in a section that changed underneath it (the agent's change, say): its
+        // path may now point at other text, so drop the edit rather than save it there.
+        const editing = editingRef.current;
+        if (!editing || !wrapper.contains(editing.el)) return;
+        editing.finish(false);
+        live.current?.onNotice("That section changed while you were typing, so your edit wasn’t saved. Make it again.");
+      },
     );
     measureSoon();
   }, [doc, sections, placeholders, measureSoon]);
@@ -427,12 +452,20 @@ export function Canvas(props: Props) {
       if (editingRef.current && isElement(e.target) && editingRef.current.el.contains(e.target)) return;
       l.onSelect(targetAt(e.target)?.target ?? null);
     };
+    /** Edits text in place, unless the agent is changing the page right now. */
+    const edit = (el: Element, target: Target) => {
+      if (live.current?.locked) {
+        live.current.onNotice("Hold on, the agent is still making your change.");
+        return;
+      }
+      live.current?.onSelect(target);
+      startEdit(el, target);
+    };
     const onDoubleClick = (e: MouseEvent) => {
       if (!live.current?.interactive || editingRef.current) return;
       const hit = targetAt(e.target);
       if (hit?.target.kind !== "text") return;
-      live.current.onSelect(hit.target);
-      startEdit(hit.el, hit.target);
+      edit(hit.el, hit.target);
     };
     // Drag and drop an image onto an image or photo spot. Any other drop is
     // caught too, so the browser never opens a dropped file in the canvas.
@@ -473,14 +506,60 @@ export function Canvas(props: Props) {
       else if (url) l.onDropImage?.(target, { url });
     };
 
+    /**
+     * The keyboard way to do what the pointer does (the iframe's title says so):
+     * Enter selects the first thing in view, the arrow keys move the selection
+     * through text and images in page order, Enter on text edits it in place,
+     * and Enter on an image or section moves to the toolbar for it.
+     */
+    const select = (hit: { target: Target; el: Element }) => {
+      live.current?.onSelect(hit.target);
+      hit.el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (editingRef.current) return;
+      const l = live.current;
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        live.current?.onUndo();
-      } else if (e.key === "Escape") {
-        live.current?.onSelect(null);
+        l?.onUndo();
+        return;
       }
+      if (e.key === "Escape") {
+        l?.onSelect(null);
+        return;
+      }
+      if (!l?.interactive || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Keys on a link or a placeholder's button keep doing what they do.
+      if (isElement(e.target) && e.target.closest("a[href],button")) return;
+      const selected = l.selection;
+
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (!selected) {
+          const all = selectableTargets(doc);
+          const first = all.find((t) => (rectOf(t.el)?.top ?? -1) >= 0) ?? all[0];
+          if (first) select(first);
+          return;
+        }
+        const el = liveElement(doc, selected);
+        if (selected.kind === "text" && el) edit(el, selected);
+        else toolbarRef.current?.querySelector<HTMLElement>("button:not([disabled])")?.focus();
+        return;
+      }
+
+      const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      if (!step || !selected) return;
+      e.preventDefault();
+      const all = selectableTargets(doc);
+      if (!all.length) return;
+      let at = all.findIndex((t) => sameTarget(t.target, selected));
+      if (at === -1) {
+        // A section is selected: start from its first element (or just before it, going up).
+        const firstIn = all.findIndex((t) => t.target.sectionId === selected.sectionId);
+        at = firstIn === -1 ? (step > 0 ? -1 : all.length) : step > 0 ? firstIn - 1 : firstIn;
+      }
+      const next = all[Math.min(all.length - 1, Math.max(0, at + step))];
+      if (next) select(next);
     };
 
     doc.addEventListener("mousemove", onMove);
@@ -557,7 +636,7 @@ export function Canvas(props: Props) {
       >
         <iframe
           ref={iframeRef}
-          title="Your page"
+          title="Your page. Press Enter to select, the arrow keys to move between text and images, Enter to edit the text or reach the toolbar, and Escape to deselect."
           // Same origin so the editor can read the page; no allow-scripts, so nothing in it can run.
           sandbox="allow-same-origin"
           srcDoc={CANVAS_SHELL}

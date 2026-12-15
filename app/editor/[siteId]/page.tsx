@@ -45,6 +45,7 @@ export default async function EditorPage({ params }: PageProps<"/editor/[siteId]
       saved={{ revision: saved.revision, versions: saved.versions }}
       publish={saved.publish}
       team={access.orgId !== null}
+      account={access.orgId}
       canManage={access.canManage}
       // A site whose build never got a section in: let them describe it again.
       build={saved.site.sections.length === 0}

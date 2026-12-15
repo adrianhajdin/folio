@@ -20,6 +20,8 @@ import type { Site } from "@/lib/site/types";
 const DEBOUNCE_MS = 1000;
 /** Changes that keep coming (the AI build streaming sections in) still save at least this often. */
 const MAX_WAIT_MS = 5000;
+/** Saves `flush` makes in a row to catch up with changes made while it saved. */
+const MAX_FLUSH_ROUNDS = 5;
 /** Waits between retries after a failed save. */
 const RETRY_MS = [2000, 5000, 10_000, 30_000];
 
@@ -46,9 +48,13 @@ type Options = {
   initialSite: Site;
   /** A save was refused for good; `message` says why and what to do. */
   onBlocked: (message: string) => void;
+  /** The account the editor was opened in (a team's id, or null): where a new site is created. */
+  account: string | null;
+  /** A save was refused until the person does something (switch account back); it keeps retrying. */
+  onWaiting: (message: string) => void;
 };
 
-export function useAutosave({ enabled, siteId, site, getHistory, saved, initialSite, onBlocked }: Options) {
+export function useAutosave({ enabled, siteId, site, getHistory, saved, initialSite, onBlocked, account, onWaiting }: Options) {
   /** Version id of each undo step the server also has. Keyed by the editor's own site objects. */
   const [ids] = useState(() => new WeakMap(saved?.versions.map((v) => [v.site, v.id])));
   const [savedSite, setSavedSite] = useState(initialSite);
@@ -98,13 +104,15 @@ export function useAutosave({ enabled, siteId, site, getHistory, saved, initialS
         keep,
         pushPrevious,
         editKind: kind,
+        account,
       });
     } catch {
       result = { ok: false, reason: "error", message: "Couldn’t reach the server." };
     }
 
     if (!result.ok) {
-      if (result.reason === "error") {
+      if (result.reason === "error" || result.reason === "account") {
+        if (result.reason === "account" && retries.current === 0) onWaiting(result.message);
         setPhase("error");
         schedule(RETRY_MS[Math.min(retries.current++, RETRY_MS.length - 1)]);
       } else {
@@ -132,24 +140,35 @@ export function useAutosave({ enabled, siteId, site, getHistory, saved, initialS
     // Changed again while saving: save that too, after the usual pause.
     if (getHistory().site !== current) schedule(DEBOUNCE_MS);
     return true;
-  }, [getHistory, ids, onBlocked, schedule, setPhase, siteId]);
+  }, [account, getHistory, ids, onBlocked, onWaiting, schedule, setPhase, siteId]);
 
-  /** Saves now if anything changed. Resolves true once everything up to now is saved. */
+  /**
+   * Saves now if anything changed, and again for changes made while that save
+   * ran. Resolves true only once the page as it is now is saved, so leaving or
+   * publishing never goes ahead with a newer change still unsaved.
+   */
   const flush = useCallback(async (): Promise<boolean> => {
-    clearTimeout(timer.current);
-    if (!enabled || phaseRef.current === "blocked") return false;
-    if (running.current) {
-      await running.current;
-      return flushRef.current();
+    for (let round = 0; round < MAX_FLUSH_ROUNDS; round++) {
+      clearTimeout(timer.current);
+      if (!enabled || phaseRef.current === "blocked") return false;
+      if (running.current) {
+        await running.current;
+        continue;
+      }
+      if (getHistory().site === savedRef.current) return true;
+      const run = save();
+      running.current = run;
+      let ok: boolean;
+      try {
+        ok = await run;
+      } finally {
+        running.current = null;
+      }
+      if (!ok) return false;
     }
-    const run = save();
-    running.current = run;
-    try {
-      return await run;
-    } finally {
-      running.current = null;
-    }
-  }, [enabled, save]);
+    // Changes kept coming (the agent still writing): what's there now isn't all saved yet.
+    return getHistory().site === savedRef.current;
+  }, [enabled, getHistory, save]);
 
   useEffect(() => {
     flushRef.current = flush;

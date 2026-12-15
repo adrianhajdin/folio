@@ -142,7 +142,7 @@ THE SHOP
 - Preorders open Monday at 9am and close Thursday at 8pm, or when sold out (usually by Wednesday).
 - Collection: Friday 4–7pm at the bakery, or Saturday 10am–4pm at the Leith Market stall on Dock Place.
 - This week's bake and prices: Country sourdough £5.50, Seeded rye £6.00, Cardamom buns (pack of 4) £9.50, Brown butter cookies (pack of 3) £6.00, and the Bake-day box (a loaf, 4 buns and a jar of rhubarb jam) £18.00.
-- Sourdough class: Sunday 25 January 2027, 9am–1pm, £65, 6 places, 2 left. You take home a starter and your own loaf.
+- Sourdough class: Sunday 24 January 2027, 9am–1pm, £65, 6 places, 2 left. You take home a starter and your own loaf.
 
 VISUAL STYLE
 - Mood: a bakery at dawn. Flour on a wooden counter, brown paper bags, a stamped price ticket. Warm and handmade, but neatly typeset, never rustic clip-art.
@@ -157,7 +157,7 @@ SECTIONS, IN ORDER
 2. Header (id "top"): a round 96px photo of a sourdough loaf being scored, with a thin accent ring. "Bara Bakehouse" in Young Serif at about 36px. One line: "Sourdough, rye and cardamom buns, baked in a Leith garage since 2019." A small muted line: "📍 Leith, Edinburgh · Fri & Sat only".
 3. Links (id "links"): stacked full-width pill buttons, each with a small emoji and a one-line subtitle:
    - Highlighted in the accent color: "Preorder this week's bake", subtitle "Closes Thursday 8pm · usually sells out by Wednesday" → https://bara.example/preorder
-   - "Book a sourdough class", subtitle "Sun 25 Jan · 2 places left" → #classes
+   - "Book a sourdough class", subtitle "Sun 24 Jan · 2 places left" → #classes
    - "Wholesale for cafés", subtitle "Daily loaves for 9 cafés across Edinburgh" → mailto:hello@bara.example
    - "Get the Monday bake list by email", subtitle "Goes out at 9am when preorders open" → https://bara.example/newsletter
    - "Gift a Bake-day box", subtitle "£18, collect or local delivery" → https://bara.example/gift
@@ -166,7 +166,7 @@ SECTIONS, IN ORDER
    "Friday · Bakery door": 7 Coburg Lane, Leith EH6 6ET, 4–7pm.
    "Saturday · Leith Market": Dock Place, stall 14, 10am–4pm.
    Each has a "Directions →" link to Google Maps (https://maps.google.com/?q= plus the address). A muted note under them: "Card or cash. Bring a bag, we'll bring the bread."
-6. Classes (id "classes"): a card with a photo of hands kneading dough on a floured table, then "Sourdough from scratch", "Sun 25 January 2027 · 9am–1pm · £65", "6 places · 2 left" as a small accent badge, and "Mix, shape and bake your own loaf, and take home a jar of Bara's 7-year-old starter, Morag." An outline pill button "Book a place" → https://bara.example/classes.
+6. Classes (id "classes"): a card with a photo of hands kneading dough on a floured table, then "Sourdough from scratch", "Sun 24 January 2027 · 9am–1pm · £65", "6 places · 2 left" as a small accent badge, and "Mix, shape and bake your own loaf, and take home a jar of Bara's 7-year-old starter, Morag." An outline pill button "Book a place" → https://bara.example/classes.
 7. Reviews: two short quotes in small italic Young Serif, each with a name:
    "The cardamom buns are the reason I get up on Saturdays." — Fiona, Leith.
    "Best rye in Edinburgh, and I'm Danish." — Mads, Portobello.

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio prototype · Landing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --f0:#020A05;--f1:#05140B;--f2:#0B2817;--f3:#124526;
+  --glow:#47E07B;--lime:#D6F76B;--mint:#F3F7F2;--mint2:#E8F1E7;
+  --ink:#0B1A12;--ink2:#334A3C;--muted:#66776C;--line:#DCE6DB;--green:#1D7A42;
+  --serif:'Newsreader',Georgia,serif;--sans:'Geist',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mint);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.01em;text-decoration:none}
+.logo i{width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,#1E8A4A,#0B3A1E);position:relative;display:inline-block;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.logo i::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--lime);right:4px;top:4px;box-shadow:0 0 8px var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font-weight:600;font-size:14.5px;text-decoration:none;border:1px solid transparent;white-space:nowrap}
+.pill.lime{background:var(--lime);color:#0B1A12;box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 10px 30px -10px rgba(214,247,107,.6)}
+.pill.ghost-d{border-color:rgba(255,255,255,.25);color:#EAF5EC;background:rgba(255,255,255,.03)}
+.pill.dark{background:var(--ink);color:#fff}
+.pill.green{background:linear-gradient(180deg,#24894C,#155F33);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.pill.light{background:#fff;border-color:var(--line);color:var(--ink)}
+
+/* ---------- Atmosphere (hero + final CTA) ---------- */
+.night{position:relative;overflow:hidden;color:#E8F4EA;background:
+  radial-gradient(110% 60% at 50% 112%,#8AF5A6 0%,#35BE64 16%,#11622F 36%,rgba(8,40,20,0) 62%),
+  radial-gradient(50% 50% at 78% 28%,rgba(71,224,123,.16),transparent 70%),
+  linear-gradient(180deg,var(--f0) 0%,var(--f1) 55%,#0A3119 100%)}
+.sky{position:absolute;inset:0;pointer-events:none}
+.vortex{position:absolute;right:-12%;top:-18%;width:78%;height:120%;opacity:.95}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#E9FFE9;opacity:.6}
+.moon{position:absolute;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#FFF9D6 0%,#EEDC86 55%,#B8A24A 100%);box-shadow:0 0 50px 12px rgba(240,222,140,.32)}
+.mist{position:absolute;left:0;right:0;bottom:-1px;height:200px;background:linear-gradient(180deg,rgba(243,247,242,0),var(--mint) 92%)}
+
+/* Nav */
+.nav{position:relative;z-index:2;display:flex;align-items:center;gap:28px;padding:22px 0}
+.nav .links{display:flex;gap:4px}
+.nav .links a{text-decoration:none;color:rgba(232,244,234,.75);padding:6px 10px;font-size:14px;border-radius:8px}
+.nav .links a:hover{color:#fff}
+.nav .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.nav .right a.txt{color:rgba(232,244,234,.75);text-decoration:none;padding:6px 10px;font-size:14px}
+.nav .pill{padding:8px 15px;font-size:13.5px}
+
+/* Hero */
+.hero{padding-bottom:150px}
+.hero-in{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:72px 0 0}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6vw,80px);line-height:1.01;letter-spacing:-.018em;margin:0 0 22px}
+.hero h1 em{font-style:italic;color:#D9F8C5}
+.hero .sub{font-size:17px;color:rgba(232,244,234,.78);max-width:36em;margin:0}
+.prompt{margin:36px 0 0;background:rgba(10,14,12,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:16px 16px 12px;box-shadow:0 40px 90px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.prompt textarea{display:block;width:100%;background:transparent;border:0;outline:0;color:#EEF7EF;font:inherit;font-size:16px;line-height:1.5;min-height:96px;resize:none}
+.prompt textarea::placeholder{color:rgba(232,244,234,.42)}
+.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#CFE3D4;border-radius:999px;padding:6px 12px;font-size:13px}
+.pbtn:hover{border-color:rgba(214,247,107,.6);color:#fff}
+.pbtn svg{width:14px;height:14px}
+.pbar .sep{width:1px;height:18px;background:rgba(255,255,255,.12);margin:0 2px}
+.send{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--lime);border:0;color:#0B1A12;display:grid;place-items:center;box-shadow:0 0 26px rgba(214,247,107,.5)}
+.send svg{width:18px;height:18px}
+.shared{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:56px;color:rgba(232,244,234,.85);font-size:14.5px;font-weight:500}
+.shared span.l{color:rgba(232,244,234,.55);font-weight:400}
+.shared b{display:flex;align-items:center;gap:8px;font-weight:600}
+.shared svg{width:18px;height:18px}
+
+/* Sections */
+.sec{padding:96px 0}
+.eyebrow{display:block;text-align:center;color:var(--green);font-size:13px;font-weight:600;letter-spacing:.02em}
+.h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.2vw,54px);line-height:1.06;letter-spacing:-.014em;text-align:center;margin:10px auto 14px;max-width:15em}
+.h2 em{font-style:italic}
+.lead{text-align:center;color:var(--ink2);max-width:34em;margin:0 auto}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:52px}
+.cx{background:linear-gradient(180deg,#FFFFFF 0%,#F7FAF6 100%);border:1px solid var(--line);border-radius:22px;padding:22px;min-height:290px;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 #fff,0 24px 50px -38px rgba(16,70,34,.45)}
+.cx .ic{width:32px;height:32px;border-radius:10px;background:#E5F3E8;color:var(--green);display:grid;place-items:center;margin-bottom:12px}
+.cx .ic svg{width:17px;height:17px}
+.cx h3{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.2;margin:0 0 6px;letter-spacing:-.005em}
+.cx p{color:var(--muted);font-size:14px;margin:0;max-width:25em}
+.cx .hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cx .hd .ic{margin:0;flex:none}
+.cx .hd h3{margin:0}
+.art{margin-top:auto;padding-top:20px;position:relative}
+.land{background:linear-gradient(180deg,#D7EFD9 0%,#A9DDB2 45%,#4EAA68 100%);position:relative;overflow:hidden}
+.land::before{content:"";position:absolute;inset:auto -10% 0 -10%;height:62%;background:radial-gradient(60% 100% at 30% 100%,#2E8A4E 0 60%,transparent 61%),radial-gradient(55% 90% at 75% 100%,#1E6E3B 0 60%,transparent 61%)}
+/* art 1: import */
+.imp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;box-shadow:0 10px 24px -18px rgba(0,0,0,.3)}
+.doc i{display:block;height:6px;border-radius:3px;background:#E3EAE3}
+.doc i:nth-child(1){width:70%;background:#CFE0D2}.doc i:nth-child(3){width:85%}.doc i:nth-child(5){width:60%}
+.arrow{color:var(--green);font-size:18px}
+.fields{display:flex;flex-wrap:wrap;gap:5px}
+.fields span{font-size:11.5px;background:#E8F4EA;color:var(--green);border-radius:999px;padding:3px 9px;font-weight:500}
+/* art 2: chat */
+.chat{display:grid;gap:8px}
+.bub{justify-self:end;background:var(--ink);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13px}
+.chg{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12.5px;box-shadow:0 10px 24px -18px rgba(0,0,0,.3)}
+.chg div{padding:7px 11px;border-top:1px solid var(--line)}
+.chg div:first-child{border:0;background:#EAF5EC;font-weight:500;display:flex;justify-content:space-between}
+.chg code{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--green);display:block}
+/* art 3: hand edit */
+.canvasx{border-radius:12px;height:120px;display:grid;place-items:center;position:relative;border:1px solid var(--line)}
+.canvasx .nm{font-family:var(--serif);font-size:30px;color:#0B2A17;outline:2px solid var(--green);outline-offset:4px;padding:0 2px;position:relative;z-index:1;background:rgba(255,255,255,.55);border-radius:2px}
+.canvasx .bd{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;background:var(--green);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:4px;z-index:1}
+.insx{position:absolute;right:-6px;top:-14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;display:grid;gap:4px;box-shadow:0 14px 30px -18px rgba(0,0,0,.35);z-index:2}
+.insx b{font-size:11px;color:var(--muted);font-weight:500}
+.insx span{display:flex;justify-content:space-between;gap:16px}
+/* art 4: templates */
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tp{border-radius:10px;aspect-ratio:3/4;padding:9px;display:flex;flex-direction:column;gap:5px;overflow:hidden;box-shadow:0 10px 24px -16px rgba(0,0,0,.4)}
+.tp b{line-height:.95}
+.tp i{display:block;height:4px;border-radius:2px;opacity:.35;background:currentColor}
+.tp .blk{flex:1;border-radius:5px;margin-top:4px}
+.tp.paper{background:#FBFAF4;color:#14261A;border:1px solid var(--line)}.tp.paper b{font-family:var(--serif);font-size:16px;font-weight:400}.tp.paper .blk{background:#A9DDB2}
+.tp.grid{background:#DDEFE0;color:#0F3D22;border:1px solid #CBE3CF}.tp.grid b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;letter-spacing:-.03em}.tp.grid .blk{background:#2E8A4E}
+.tp.studio{background:#123A22;color:#E5F3E8}.tp.studio b{font-family:'Unbounded',sans-serif;font-weight:800;font-size:13px;letter-spacing:-.04em}.tp.studio .blk{background:#4EAA68}
+/* art 5: devices */
+.devs{display:flex;align-items:flex-end;gap:10px;justify-content:center}
+.mon{width:72%;aspect-ratio:16/10;border-radius:10px;border:5px solid #18261D;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
+.phone{width:22%;aspect-ratio:9/18;border-radius:12px;border:4px solid #18261D;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
+/* art 6: share */
+.share{display:grid;gap:10px;justify-items:center}
+.urlp{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 24px -18px rgba(0,0,0,.3)}
+.urlp .pill{padding:6px 12px;font-size:12px}
+.chipsx{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chipsx span{width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink2);box-shadow:0 8px 18px -14px rgba(0,0,0,.35)}
+.chipsx svg{width:16px;height:16px}
+
+/* Pricing */
+.pricing{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--mint) 0%,#EAF3E8 60%,#DDEEDC 100%);padding-bottom:180px}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:300px;pointer-events:none}
+.plans{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,330px));justify-content:center;gap:18px;margin-top:48px}
+.plan{border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.plan.free{background:rgba(255,255,255,.86);border:1px solid var(--line);backdrop-filter:blur(6px);box-shadow:0 30px 60px -40px rgba(16,70,34,.5)}
+.plan.pro{background:radial-gradient(80% 60% at 90% 0%,#2FA25A 0%,transparent 60%),linear-gradient(180deg,#14532C,#0B3A1E);color:#EAF5EC;box-shadow:0 0 0 1px rgba(214,247,107,.18) inset,0 40px 70px -30px rgba(11,58,30,.75)}
+.plan .pic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px;background:#E5F3E8;color:var(--green)}
+.plan.pro .pic{background:rgba(214,247,107,.14);color:var(--lime)}
+.plan .pic svg{width:18px;height:18px}
+.plan h3{font-family:var(--serif);font-weight:500;font-size:28px;margin:0;letter-spacing:-.01em}
+.plan .what{color:var(--muted);font-size:14px;margin:0 0 14px}
+.plan.pro .what{color:rgba(234,245,236,.72)}
+.price{font-family:var(--serif);font-size:46px;line-height:1;margin:0 0 18px}
+.price small{font-family:var(--sans);font-size:14px;color:var(--muted);margin-left:4px}
+.plan.pro .price small{color:rgba(234,245,236,.7)}
+.plan ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px;font-size:14px}
+.plan li{display:flex;gap:10px;align-items:center}
+.plan li::before{content:"";width:18px;height:18px;border-radius:6px;flex:none;background:#E1F1E4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%231D7A42' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.plan.pro li::before{background-color:var(--lime);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%230B1A12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plan .pill{margin-top:auto;justify-content:center}
+.badge{position:absolute;right:20px;top:22px;background:var(--lime);color:#0B1A12;font-size:11.5px;font-weight:600;border-radius:999px;padding:4px 10px}
+.plan.pro .moon{right:26px;top:58px;width:24px;height:24px;box-shadow:0 0 30px 8px rgba(240,222,140,.35)}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.faq .eyebrow,.faq .h2{text-align:left;margin-left:0}
+.faq .h2{font-size:clamp(32px,3.6vw,46px)}
+.faq .intro{color:var(--ink2);max-width:26em;margin:0 0 28px}
+.help{background:linear-gradient(180deg,#fff,#F4F9F3);border:1px solid var(--line);border-radius:22px;padding:24px;max-width:340px;box-shadow:0 30px 60px -44px rgba(16,70,34,.6)}
+.help .ic{width:36px;height:36px;border-radius:11px;background:#E5F3E8;color:var(--green);display:grid;place-items:center;margin-bottom:14px}
+.help .ic svg{width:18px;height:18px}
+.help h3{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 4px}
+.help p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.qs{display:grid;gap:10px}
+.qs details{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:16px;padding:0 18px}
+.qs summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;font-family:var(--serif);font-size:18px}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"";width:26px;height:26px;border-radius:50%;flex:none;background:#E5F3E8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6.5L8 10l3.5-3.5' fill='none' stroke='%231D7A42' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+.qs details[open] summary::after{transform:rotate(180deg)}
+.qs details p{margin:0 0 18px;color:var(--ink2);font-size:14.5px;max-width:38em}
+
+/* Final CTA */
+.final{padding:120px 0 0;text-align:center}
+.final .eyebrow{color:var(--lime);display:flex;align-items:center;justify-content:center;gap:12px}
+.final .eyebrow::before,.final .eyebrow::after{content:"";width:40px;height:1px;background:rgba(214,247,107,.4)}
+.final h2{position:relative;z-index:2;font-family:var(--serif);font-weight:400;font-size:clamp(42px,6vw,78px);line-height:1.02;letter-spacing:-.018em;margin:16px auto 18px;max-width:12em}
+.final h2 em{font-style:italic;color:#D9F8C5}
+.final .sub{position:relative;z-index:2;color:rgba(232,244,234,.75);margin:0 0 30px}
+.final .ctas{position:relative;z-index:2;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.perks{position:relative;z-index:2;display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin:54px 0 0;color:rgba(232,244,234,.8);font-size:14px}
+.perks span{display:flex;align-items:center;gap:8px}
+.perks svg{width:16px;height:16px;color:var(--lime)}
+.foot{position:relative;z-index:2;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:120px;padding:24px 0 30px;border-top:1px solid rgba(255,255,255,.08);color:rgba(232,244,234,.55);font-size:13px;text-align:left}
+.foot .logo{color:#E8F4EA;font-size:20px}
+.foot nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.foot nav a{text-decoration:none}
+.final .vortex{right:auto;left:50%;transform:translateX(-50%);top:-10%;width:120%;height:130%;opacity:.7}
+
+.protobar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;gap:2px;align-items:center;background:#0B1A12;color:#fff;padding:5px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.protobar span{font-size:11.5px;color:#9FB3A6;padding:0 8px 0 10px}
+.protobar a{color:#D7E6DB;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:12.5px}
+.protobar a.on{background:#fff;color:#0B1A12}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px}
+  .nav .links{display:none}
+  .bento{grid-template-columns:1fr}
+  .plans{grid-template-columns:minmax(0,420px)}
+  .faq{grid-template-columns:1fr;gap:32px}
+  .vortex{width:140%;right:-50%}
+  .hero-in{padding-top:40px}
+  .shared{gap:18px}
+  .hero .moon{top:86px!important;right:24px!important;width:28px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="vortex" viewBox="0 0 1000 900">
+      <defs>
+        <radialGradient id="hole" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#020A05"/><stop offset=".55" stop-color="#03110A" stop-opacity=".9"/><stop offset="1" stop-color="#03110A" stop-opacity="0"/></radialGradient>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="softer" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <g transform="translate(560 430) rotate(-28)" fill="none">
+        <ellipse rx="470" ry="330" stroke="#1E7A3F" stroke-opacity=".55" stroke-width="70" filter="url(#softer)"/>
+        <ellipse rx="400" ry="280" stroke="#2FB35B" stroke-opacity=".5" stroke-width="40" filter="url(#soft)"/>
+        <ellipse rx="340" ry="238" stroke="#7BEA98" stroke-opacity=".45" stroke-width="10" filter="url(#soft)"/>
+        <ellipse rx="300" ry="208" stroke="#B9F7C6" stroke-opacity=".35" stroke-width="2"/>
+        <ellipse rx="262" ry="182" stroke="#5FD982" stroke-opacity=".5" stroke-width="22" filter="url(#soft)"/>
+        <ellipse rx="215" ry="150" stroke="#C9FAD2" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="2 9"/>
+        <ellipse rx="180" ry="126" stroke="#2A9E52" stroke-opacity=".6" stroke-width="30" filter="url(#soft)"/>
+        <ellipse rx="140" ry="98" stroke="#9BF0B0" stroke-opacity=".3" stroke-width="1.5"/>
+        <ellipse rx="170" ry="120" fill="url(#hole)"/>
+        <path d="M-520 40 C -300 -260, 260 -330, 520 -60" stroke="#C9FAD2" stroke-opacity=".22" stroke-width="1.5"/>
+        <path d="M-480 140 C -220 -120, 300 -200, 500 40" stroke="#C9FAD2" stroke-opacity=".14" stroke-width="1"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ Hero ============ -->
+<header class="night hero">
+  <div class="sky" aria-hidden="true"><svg class="vortex"><use href="#vortex"/></svg><div class="stars" data-stars="70"></div><div class="moon" style="right:21%;top:128px"></div></div>
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="#"><i></i>Folio</a>
+      <div class="links"><a href="#features">Features</a><a href="#templates">Templates</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+      <div class="right"><a class="txt" href="editor.html">Log in</a><a class="pill ghost-d" href="editor.html?build=1">Create your site</a></div>
+    </nav>
+    <div class="hero-in">
+      <h1>Describe it. Get a site <em>people remember.</em></h1>
+      <p class="sub">A portfolio, a landing page or a link page. Describe it in a few sentences and get a designed site in minutes. Change anything by asking or by editing it yourself, then share one link everywhere.</p>
+      <form class="prompt" id="prompt">
+        <textarea id="pt" aria-label="Describe your site" placeholder="Describe your site, or paste your resume: “Portfolio for a frontend engineer in Lisbon, 5 years, design systems…”"></textarea>
+        <div class="pbar">
+          <button type="button" class="pbtn" id="gh"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 011-2.7 3.6 3.6 0 01.1-2.6s.8-.3 2.8 1a9.6 9.6 0 015 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.6a3.9 3.9 0 011 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg>Add GitHub</button>
+          <span class="sep"></span>
+          <button type="button" class="pbtn" data-fill="Portfolio for a frontend engineer, 5 years, React and design systems. I want something clean and fast.">Portfolio</button>
+          <button type="button" class="pbtn" data-fill="Landing page for Brew Log, an app that saves your home coffee recipes. Launching next month on the App Store. Big type and bold color.">Landing page</button>
+          <button type="button" class="pbtn" data-fill="Link page for a ceramics artist in Porto: my shop, my Instagram and the markets I'm at this month.">Link page</button>
+          <button class="send" type="submit" aria-label="Build my site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </div>
+      </form>
+    </div>
+    <div class="shared"><span class="l">One link for</span>
+      <b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3h-15zM8 10v7H5.8v-7H8zM6.9 6.3a1.3 1.3 0 110 2.6 1.3 1.3 0 010-2.6zM18.2 17h-2.2v-3.5c0-.9-.3-1.6-1.2-1.6-.7 0-1.1.5-1.2 1-.1.2-.1.4-.1.6V17h-2.2v-7h2.2v1c.3-.5.9-1.1 2-1.1 1.5 0 2.7 1 2.7 3.1V17z"/></svg>LinkedIn</b>
+      <b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 011-2.7 3.6 3.6 0 01.1-2.6s.8-.3 2.8 1a9.6 9.6 0 015 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.6a3.9 3.9 0 011 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg>GitHub</b>
+      <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</b>
+      <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Your resume</b>
+    </div>
+  </div>
+  <div class="mist"></div>
+</header>
+
+<!-- ============ Features ============ -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <span class="eyebrow">What you get</span>
+    <h2 class="h2">From a few sentences to a site <em>you’re proud of</em></h2>
+    <p class="lead">The AI writes the first draft. You make it yours, by asking or by hand. Nothing ever looks broken, on any screen.</p>
+    <div class="bento">
+      <article class="cx">
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></span><h3>Start from a few sentences</h3></div><p>Describe yourself or your product, or paste your resume. The AI picks the sections your site needs.</p>
+        <div class="art imp"><div class="doc"><i></i><i></i><i></i><i></i><i></i></div><span class="arrow">→</span><div class="fields"><span>Name</span><span>3 roles</span><span>8 skills</span><span>4 repos</span><span>Bio</span></div></div>
+      </article>
+      <article class="cx">
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></span><h3>Change it by asking</h3></div><p>“Make my name bigger.” “Center the intro.” The AI changes only what you asked, and you can undo it.</p>
+        <div class="art chat"><div class="bub">Make my name bigger</div><div class="chg"><div><span>1 change</span><span style="color:var(--green)">Undo</span></div><div>Name: size 104 → 125</div></div></div>
+      </article>
+      <article class="cx">
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg></span><h3>Or style anything by hand</h3></div><p>Click any element to change its size, font, color, spacing or corners. Double-click to edit text.</p>
+        <div class="art"><div class="canvasx land"><span class="nm">Maya Okafor</span><span class="bd">424 × 99</span></div><div class="insx"><b>Typography</b><span>Size <strong>104</strong></span><span>Weight <strong>400</strong></span></div></div>
+      </article>
+      <article class="cx" id="templates">
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h3>Designed around you</h3></div><p>The AI designs every page for who it’s for, so a developer’s portfolio and a coffee app’s landing page don’t look alike.</p>
+        <div class="art tpls"><div class="tp paper"><b>Maya Okafor</b><i></i><i style="width:70%"></i><div class="blk"></div></div><div class="tp grid"><b>Maya Okafor</b><i></i><i style="width:60%"></i><div class="blk"></div></div><div class="tp studio"><b>Maya<br>Okafor</b><i></i><div class="blk"></div></div></div>
+      </article>
+      <article class="cx">
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="15" height="11" rx="2"/><rect x="16" y="9" width="6" height="11" rx="1.5"/><path d="M6 19h7"/></svg></span><h3>Right on every screen</h3></div><p>Desktop and mobile side by side while you edit. Most visitors open your link on a phone.</p>
+        <div class="art devs"><div class="mon land"></div><div class="phone land"></div></div>
+      </article>
+      <article class="cx">
+        <div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></span><h3>One link, everywhere</h3></div><p>Publish in one click. Each share link is tagged, so you can see if views came from LinkedIn or GitHub.</p>
+        <div class="art share"><div class="urlp">folio.site/maya <a class="pill green" href="editor.html?build=1">Publish</a></div>
+          <div class="chipsx"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3h-15zM8 10v7H5.8v-7H8zM6.9 6.3a1.3 1.3 0 110 2.6 1.3 1.3 0 010-2.6zM18.2 17h-2.2v-3.5c0-.9-.3-1.6-1.2-1.6-.7 0-1.1.5-1.2 1-.1.2-.1.4-.1.6V17h-2.2v-7h2.2v1c.3-.5.9-1.1 2-1.1 1.5 0 2.7 1 2.7 3.1V17z"/></svg></span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 011-2.7 3.6 3.6 0 01.1-2.6s.8-.3 2.8 1a9.6 9.6 0 015 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.6a3.9 3.9 0 011 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M12 4v16" transform="rotate(45 12 12)"/></svg></span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Pricing ============ -->
+<section class="pricing" id="pricing">
+  <div class="sec wrap" style="padding-bottom:0;position:relative;z-index:2">
+    <span class="eyebrow">Pricing</span>
+    <h2 class="h2">Free to start. <em>Pro when it counts.</em></h2>
+    <p class="lead">Build and publish for free. Upgrade when you want more AI help and the full picture of who visits.</p>
+    <div class="plans">
+      <div class="plan free">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></span>
+        <h3>Free</h3><p class="what">Everything you need to get a great site live.</p>
+        <div class="price">$0<small>forever</small></div>
+        <ul><li>Unlimited one-page sites</li><li>10 AI edits a month</li><li>Unlimited edits by hand</li><li>Visitor stats for the last 7 days</li></ul>
+        <a class="pill light" href="editor.html?build=1">Start for free</a>
+      </div>
+      <div class="plan pro">
+        <span class="badge">Most popular</span><span class="moon"></span>
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+        <h3>Pro</h3><p class="what">For when you’re actively job hunting.</p>
+        <div class="price">$9<small>a month</small></div>
+        <ul><li>200 AI edits a month</li><li>Full visitor history, by source</li><li>Remove the “Made with Folio” badge</li></ul>
+        <a class="pill lime" href="editor.html?build=1">Go Pro <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+  <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD8AC"/><stop offset="1" stop-color="#5DB474"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA868"/><stop offset="1" stop-color="#1F6B39"/></linearGradient>
+      <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C7F47"/><stop offset="1" stop-color="#0E3F20"/></linearGradient>
+      <filter id="hb"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <path d="M0 170 C 160 110, 300 150, 420 120 S 700 60, 860 120 S 1180 90, 1300 130 S 1440 110, 1440 110 V300 H0Z" fill="url(#h1)" opacity=".55" filter="url(#hb)"/>
+    <path d="M0 210 C 120 160, 260 200, 380 170 S 620 120, 760 180 S 1040 150, 1180 190 S 1380 160, 1440 180 V300 H0Z" fill="url(#h2)" opacity=".85"/>
+    <path d="M0 250 C 180 215, 340 245, 520 230 S 860 200, 1020 240 S 1300 225, 1440 240 V300 H0Z" fill="url(#h3)"/>
+  </svg>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq">
+  <div class="wrap faq">
+    <div>
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2">Questions people ask before they start</h2>
+      <p class="intro">Short answers. If yours isn’t here, ask us.</p>
+      <div class="help">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="2" y="13" width="5" height="7" rx="2"/><rect x="17" y="13" width="5" height="7" rx="2"/></svg></span>
+        <h3>Still stuck?</h3><p>We answer every message, usually within a day.</p>
+        <a class="pill green" href="#">Contact support</a>
+      </div>
+    </div>
+    <div class="qs">
+      <details open><summary>Do I need to know how to code?</summary><p>No. You paste your resume, pick a template, and edit by clicking or by asking. Developers can still fine-tune every detail.</p></details>
+      <details><summary>Can I change the design later?</summary><p>Yes. Ask the AI to restyle it in a new direction, or change colors and fonts yourself. Your content stays.</p></details>
+      <details><summary>Will it look good on phones?</summary><p>Yes. Every template is built for mobile first, and you see the mobile version next to desktop while you edit.</p></details>
+      <details><summary>Can I use my LinkedIn profile?</summary><p>Yes. Copy the text from your LinkedIn profile and paste it in. We never log in to your account or scrape it.</p></details>
+      <details><summary>What does the AI actually change?</summary><p>It writes and rewrites the sections of your page. Every change is checked before it’s saved, and you can undo any of it.</p></details>
+      <details><summary>What happens when I run out of AI edits?</summary><p>Your site stays live and you can keep editing by hand. AI edits reset every month, or you can upgrade to Pro.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Final CTA ============ -->
+<footer class="night final">
+  <div class="sky" aria-hidden="true"><svg class="vortex"><use href="#vortex"/></svg><div class="stars" data-stars="60"></div><div class="moon" style="right:24%;top:90px"></div></div>
+  <div class="wrap">
+    <span class="eyebrow">Ready when you are</span>
+    <h2>Someone’s about to <em>look you up.</em></h2>
+    <p class="sub">Give them something worth finding. It takes about five minutes.</p>
+    <div class="ctas"><a class="pill lime" href="editor.html?build=1">Build my site <span aria-hidden="true">→</span></a><a class="pill ghost-d" href="#features">See how it works</a></div>
+    <div class="perks">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Live in minutes</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>No code needed</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="15" height="11" rx="2"/><rect x="16" y="9" width="6" height="11" rx="1.5"/></svg>Great on every screen</span>
+    </div>
+    <div class="foot"><a class="logo" href="#"><i></i>Folio</a><span>© 2026 Folio</span><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#">Privacy</a><a href="#">Terms</a></nav></div>
+  </div>
+</footer>
+
+
+<script>
+document.querySelectorAll('[data-stars]').forEach(box=>{
+  let seed=box.dataset.stars*7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<+box.dataset.stars;i++){const s=document.createElement('i');s.style.left=(rnd()*100)+'%';s.style.top=(rnd()*70)+'%';const z=rnd();s.style.opacity=(.25+z*.6).toFixed(2);if(z>.9){s.style.width=s.style.height='3px'}box.appendChild(s)}
+});
+document.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const t=document.getElementById('pt');t.value=b.dataset.fill;t.focus()});
+document.getElementById('gh').onclick=()=>{const t=document.getElementById('pt');t.value=t.value+(t.value?'\n':'')+'GitHub: github.com/mayaokafor';t.focus()};
+document.getElementById('prompt').addEventListener('submit',e=>{e.preventDefault();try{sessionStorage.setItem('folio_prompt',document.getElementById('pt').value)}catch(_){}location.href='editor.html?build=1'});
+</script>
+</body>
+</html>

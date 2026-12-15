@@ -11,7 +11,7 @@ import type { AiLimit, PlanName } from "@/lib/billing/plans";
  * called, so the limit can't be passed, and given back only when the request
  * fails (an error, a stopped request, a build with no sections). A chat reply
  * that changes nothing still costs it. The allowance comes from the caller
- * (`AI_ALLOWANCE`, lib/billing/plan.ts), never from this table.
+ * (`aiAllowance`, lib/billing/allowance.ts), never from this table.
  */
 
 /** Calendar month in UTC, e.g. `2026-12`. */

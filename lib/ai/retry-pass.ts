@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
-import type { Template } from "@/lib/analytics/events";
+import { MODEL_VARIANTS, type ModelVariant, type Template } from "@/lib/analytics/events";
 import type { Brief } from "./brief";
 
 /**
@@ -11,6 +11,10 @@ import type { Brief } from "./brief";
  * the brief, the prompt and the template, and `/api/build/section` only writes
  * a section for a request that carries a matching pass. Anything else the
  * browser sends is just data.
+ *
+ * The pass also carries the build's `first-draft-model` variant, signed, so a
+ * retry writes with the build's model and joins its trace with the same
+ * variant, without asking PostHog again.
  *
  * The signing key is derived from `CLERK_SECRET_KEY`, so there is nothing new
  * to configure, and a pass is useless anywhere but here.
@@ -27,6 +31,9 @@ export type RetryPassFields = {
   prompt: string;
   template: Template | null;
 };
+
+/** The variant as written in the pass; `none` outside the experiment. */
+type PassVariant = ModelVariant | "none";
 
 let key: Buffer | null = null;
 
@@ -52,8 +59,9 @@ function canonical(value: unknown): string {
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("base64url");
 
-function mac(fields: RetryPassFields, expiresAt: number): Buffer {
+function mac(fields: RetryPassFields, variant: PassVariant, expiresAt: number): Buffer {
   const message = [
+    variant,
     fields.userId,
     fields.siteId,
     fields.traceId,
@@ -65,20 +73,32 @@ function mac(fields: RetryPassFields, expiresAt: number): Buffer {
   return createHmac("sha256", signingKey()).update(message).digest();
 }
 
-/** Signs a pass for this build. */
-export function signRetryPass(fields: RetryPassFields, now = Date.now()): string {
+/** Signs a pass for this build, which used `variant` of the `first-draft-model` experiment (or none). */
+export function signRetryPass(fields: RetryPassFields, variant: ModelVariant | null, now = Date.now()): string {
   const expiresAt = now + RETRY_PASS_TTL_MS;
-  return `${expiresAt}.${mac(fields, expiresAt).toString("base64url")}`;
+  const v: PassVariant = variant ?? "none";
+  return `${expiresAt}.${v}.${mac(fields, v, expiresAt).toString("base64url")}`;
 }
 
-/** True if `pass` was signed for exactly these fields and hasn't expired. */
-export function checkRetryPass(pass: unknown, fields: RetryPassFields, now = Date.now()): boolean {
+const PASS = new RegExp(`^(\\d{1,15})\\.(${[...MODEL_VARIANTS, "none"].join("|")})\\.([\\w-]{43})$`);
+
+/**
+ * The build's variant if `pass` was signed for exactly these fields and hasn't
+ * expired, else `false`.
+ */
+export function checkRetryPass(
+  pass: unknown,
+  fields: RetryPassFields,
+  now = Date.now(),
+): { variant: ModelVariant | null } | false {
   if (typeof pass !== "string") return false;
-  const match = /^(\d{1,15})\.([\w-]{43})$/.exec(pass);
+  const match = PASS.exec(pass);
   if (!match) return false;
   const expiresAt = Number(match[1]);
   if (expiresAt <= now || expiresAt > now + RETRY_PASS_TTL_MS) return false;
-  const given = Buffer.from(match[2], "base64url");
-  const expected = mac(fields, expiresAt);
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  const variant = match[2] as PassVariant;
+  const given = Buffer.from(match[3], "base64url");
+  const expected = mac(fields, variant, expiresAt);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return false;
+  return { variant: variant === "none" ? null : variant };
 }

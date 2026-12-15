@@ -7,7 +7,8 @@ import { pill } from "@/components/pill";
 import { aiEditsLeft } from "@/lib/ai/usage";
 import { requireAccount } from "@/lib/auth/account";
 import { activeScope, teamName } from "@/lib/auth/site-access";
-import { AI_ALLOWANCE, proPlanId } from "@/lib/billing/plan";
+import { aiAllowance } from "@/lib/billing/allowance";
+import { proPlanId } from "@/lib/billing/plan";
 import { FREE_STATS_DAYS } from "@/lib/billing/plans";
 import { listSites } from "@/lib/db/sites";
 import { utcDay } from "@/lib/views/visitor";
@@ -27,10 +28,12 @@ export default async function DashboardPage() {
   // all read the clock, which Cache Components won't allow while prerendering.
   await io();
   const now = new Date();
-  const allowance = AI_ALLOWANCE[plan];
-  const [sites, editsLeft, planId, team] = await Promise.all([
+  const [sites, { allowance, editsLeft }, planId, team] = await Promise.all([
     listSites(activeScope(actor)),
-    aiEditsLeft(userId, allowance, now),
+    aiAllowance(userId, plan).then(async (allowance) => ({
+      allowance,
+      editsLeft: await aiEditsLeft(userId, allowance, now),
+    })),
     pro ? null : proPlanId(),
     actor.orgId ? teamName(actor.orgId) : null,
   ]);

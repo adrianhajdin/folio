@@ -3,7 +3,8 @@ import { TEMPLATES, type Template } from "@/lib/analytics/events";
 import { parseBrief } from "@/lib/ai/brief";
 import { writeSection, type BuildContext } from "@/lib/ai/build";
 import type { RetrySectionResponse } from "@/lib/ai/build-events";
-import { aiErrorMessage, firstDraftModel, getOpenAI } from "@/lib/ai/openai";
+import { modelForVariant } from "@/lib/ai/first-draft-model";
+import { aiErrorMessage, getOpenAI } from "@/lib/ai/openai";
 import { allow } from "@/lib/ai/rate-limit";
 import { checkRetryPass } from "@/lib/ai/retry-pass";
 import { MAX_PROMPT_LENGTH } from "@/lib/pending-prompt";
@@ -11,7 +12,8 @@ import { canvasCss, MAX_CANVAS_CLASSES } from "@/lib/site/canvas-css";
 
 /**
  * POST /api/build/section: "Try again" on a section the build couldn't write.
- * Part of the first build, so it uses the same model and joins the build's trace.
+ * Part of the first build, so it uses the same model and experiment variant
+ * (both from the retry pass) and joins the build's trace.
  * The build already cost its AI edit, so a retry costs nothing: only a request
  * with the retry pass the build signed (lib/ai/retry-pass.ts) is written, and
  * the rate limit below caps how often.
@@ -43,7 +45,8 @@ export async function POST(request: Request) {
   if ((index as number) < 0 || (index as number) >= brief.sections.length) {
     return reply({ ok: false, message: "That section isn’t in the plan." }, 400);
   }
-  if (!checkRetryPass(body?.retryPass, { userId, siteId, traceId, brief, prompt, template })) {
+  const pass = checkRetryPass(body?.retryPass, { userId, siteId, traceId, brief, prompt, template });
+  if (!pass) {
     return reply({ ok: false, message: "That build has expired, so its sections can’t be retried for free. Ask the agent for the section instead." }, 403);
   }
   if (!allow("sectionRetry", userId)) {
@@ -51,7 +54,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const model = firstDraftModel();
+    const model = modelForVariant(pass.variant);
     getOpenAI();
     const ctx: BuildContext = {
       userId,

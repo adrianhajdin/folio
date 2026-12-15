@@ -24,7 +24,8 @@ export type BuildContext = {
   siteId: string;
   traceId: string;
   model: string;
-  variant: ModelVariant;
+  /** The `first-draft-model` variant, or null outside the experiment. Recorded on every generation of the trace. */
+  variant: ModelVariant | null;
   template: Template | null;
   signal?: AbortSignal;
 };

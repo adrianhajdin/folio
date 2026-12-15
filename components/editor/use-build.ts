@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics/client";
 import type { Template } from "@/lib/analytics/events";
 import type { Brief } from "@/lib/ai/brief";
 import type { BuildEvent, BuildRefusal, RetrySectionRequest, RetrySectionResponse } from "@/lib/ai/build-events";
@@ -173,6 +174,8 @@ export function useBuild({
         case "done": {
           setStatus("done");
           const failed = slotsRef.current.filter((s) => s.state === "failed").length;
+          // Also what shows the first-draft survey (set up in PostHog, once per person).
+          track("build_finished", { site_id: siteId, template: run.current.template, sections: event.sections, failed });
           say({
             kind: "ai",
             text:
@@ -192,7 +195,7 @@ export function useBuild({
         }
       }
     },
-    [apply, follow, onEditsLeft, place, say, setSlot, setSlots, setStatus],
+    [apply, follow, onEditsLeft, place, say, setSlot, setSlots, setStatus, siteId],
   );
 
   /** Starts the build. Resolves true when the draft is done (even with a section left to retry). */

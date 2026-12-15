@@ -4,11 +4,13 @@ import { TEMPLATES, type Template } from "@/lib/analytics/events";
 import { captureConfirmed } from "@/lib/analytics/server";
 import { limited, writeBrief, writeSection, type BuildContext, type WrittenSection } from "@/lib/ai/build";
 import type { BuildEvent, BuildRefusal } from "@/lib/ai/build-events";
-import { aiErrorMessage, firstDraftModel, getOpenAI } from "@/lib/ai/openai";
+import { pickFirstDraftModel } from "@/lib/ai/first-draft-model";
+import { aiErrorMessage, fastModel, getOpenAI, strongModel } from "@/lib/ai/openai";
 import { allow } from "@/lib/ai/rate-limit";
 import { signRetryPass } from "@/lib/ai/retry-pass";
 import { refundAiEdit, reserveAiEdit } from "@/lib/ai/usage";
-import { AI_ALLOWANCE, currentPlan } from "@/lib/billing/plan";
+import { aiAllowance } from "@/lib/billing/allowance";
+import { currentPlan } from "@/lib/billing/plan";
 import { limitMessage } from "@/lib/billing/plans";
 import { MAX_PROMPT_LENGTH } from "@/lib/pending-prompt";
 import { canvasCss } from "@/lib/site/canvas-css";
@@ -57,9 +59,10 @@ export async function POST(request: Request) {
   // A new site is created in the account active now (its first save), so it's a team site if a team is.
   const teamSite = access.kind === "allowed" ? access.orgId !== null : !!orgId;
 
-  let model: ReturnType<typeof firstDraftModel>;
   try {
-    model = firstDraftModel();
+    // Either model may build this draft (the first-draft-model experiment), so both must be set.
+    strongModel();
+    fastModel();
     getOpenAI();
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
@@ -68,8 +71,10 @@ export async function POST(request: Request) {
   if (!allow("build", userId)) return fail(429, "You’ve started a lot of builds in the last hour. Try again a bit later.");
 
   const plan = await currentPlan({ userId, orgId, has });
-  const reserved = await reserveAiEdit(userId, plan, AI_ALLOWANCE[plan]);
+  const reserved = await reserveAiEdit(userId, plan, await aiAllowance(userId, plan));
   if (!reserved.ok) return fail(402, limitMessage(reserved.limit), { limit: reserved.limit });
+  // Only now, once the build will run: reading the experiment counts the person as exposed.
+  const model = await pickFirstDraftModel(userId, template);
   let refunded = false;
   /** Gives the build's edit back (once). Returns the edits left after that. */
   const refund = async () => {
@@ -116,7 +121,7 @@ export async function POST(request: Request) {
           return;
         }
         send({ type: "brief", brief });
-        const retryPass = signRetryPass({ userId, siteId, traceId: ctx.traceId, brief, prompt, template });
+        const retryPass = signRetryPass({ userId, siteId, traceId: ctx.traceId, brief, prompt, template }, ctx.variant);
 
         // The server's own copy, so the page-wide limits are checked as sections arrive.
         const made = createSite({ id: siteId, ownerId: userId, theme: brief.theme, page: brief.page });

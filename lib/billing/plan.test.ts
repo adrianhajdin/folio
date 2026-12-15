@@ -5,7 +5,7 @@ const getUserBillingSubscription = vi.fn();
 vi.mock("@clerk/nextjs/server", () => ({
   createClerkClient: () => ({ billing: { getUserBillingSubscription } }),
 }));
-vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn(), revalidateTag: vi.fn() }));
+vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: vi.fn(), cacheTag: vi.fn(), revalidateTag: vi.fn() }));
 
 const { currentPlan, paidFor } = await import("./plan");
 

@@ -41,14 +41,26 @@ const now = 1_800_000_000_000;
 
 describe("retry pass", () => {
   it("accepts the build's own pass, with the brief as the browser sends it back", () => {
-    const pass = signRetryPass(fields, now);
+    const pass = signRetryPass(fields, "fast", now);
     const roundTrip = parseBrief(JSON.parse(JSON.stringify(brief)));
     expect(roundTrip).not.toBeNull();
-    expect(checkRetryPass(pass, { ...fields, brief: roundTrip! }, now + 1000)).toBe(true);
+    expect(checkRetryPass(pass, { ...fields, brief: roundTrip! }, now + 1000)).toEqual({ variant: "fast" });
+  });
+
+  it("carries the build's experiment variant, or none", () => {
+    expect(checkRetryPass(signRetryPass(fields, "strong", now), fields, now)).toEqual({ variant: "strong" });
+    expect(checkRetryPass(signRetryPass(fields, null, now), fields, now)).toEqual({ variant: null });
+  });
+
+  it("refuses a pass whose variant was changed", () => {
+    const [expires, , sig] = signRetryPass(fields, "strong", now).split(".");
+    for (const variant of ["fast", "none", "test"]) {
+      expect(checkRetryPass(`${expires}.${variant}.${sig}`, fields, now)).toBe(false);
+    }
   });
 
   it("refuses it for another person, site, trace, prompt or template", () => {
-    const pass = signRetryPass(fields, now);
+    const pass = signRetryPass(fields, "strong", now);
     for (const other of [
       { userId: "user_2" },
       { siteId: "site_2" },
@@ -61,19 +73,26 @@ describe("retry pass", () => {
   });
 
   it("refuses it for a changed brief", () => {
-    const pass = signRetryPass(fields, now);
+    const pass = signRetryPass(fields, "strong", now);
     const changed = { ...brief, sections: [...brief.sections, { name: "More", purpose: "x", layout_from: "" }] };
     expect(checkRetryPass(pass, { ...fields, brief: changed }, now)).toBe(false);
   });
 
   it("expires", () => {
-    const pass = signRetryPass(fields, now);
+    const pass = signRetryPass(fields, "strong", now);
     expect(checkRetryPass(pass, fields, now + RETRY_PASS_TTL_MS + 1)).toBe(false);
   });
 
-  it("refuses a missing, malformed or forged pass", () => {
-    const [expires] = signRetryPass(fields, now).split(".");
-    for (const pass of [undefined, "", "fake", `${expires}.${"A".repeat(43)}`, `${Number(expires) + 1}.${signRetryPass(fields, now).split(".")[1]}`]) {
+  it("refuses a missing, malformed, old-format or forged pass", () => {
+    const [expires, variant, sig] = signRetryPass(fields, "strong", now).split(".");
+    for (const pass of [
+      undefined,
+      "",
+      "fake",
+      `${expires}.${sig}`,
+      `${expires}.${variant}.${"A".repeat(43)}`,
+      `${Number(expires) + 1}.${variant}.${sig}`,
+    ]) {
       expect(checkRetryPass(pass, fields, now)).toBe(false);
     }
   });

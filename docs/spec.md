@@ -93,6 +93,7 @@ type Site = {
 | `site_published` | server | `site_id`, `first_publish`, `team_site` |
 | `ai_edit_applied` | server | `site_id`, `scope` (element/section/page), `ops`, `edits_left` |
 | `site_viewed` | server, **sites project**, no person profile | `site_id`, `slug`, `source`, `referrer_host`, `utm_source` |
+| `build_finished` | client, first build done in the editor (triggers the survey) | `site_id`, `template`, `sections`, `failed` |
 | `paywall_shown` | client | `reason` (ai_limit/badge/stats) |
 | `checkout_started` | client, when checkout opens (paywall or pricing table) | `from` |
 | `subscription_started` | server, first signed-in page that sees the session on Pro (once per subscription, no webhook) | `plan` |
@@ -100,7 +101,7 @@ type Site = {
 - **Funnel:** prompt_submitted → signed_up → site_generated → site_edited → site_published.
 - **AI tracing:** every OpenAI call goes through PostHog LLM analytics, with one trace per build or chat request (`site_id`, `step`, `model`).
 - **Flag:** `free-ai-allowance`, payload `{ "edits": 10 }`.
-- **Experiment:** `first-draft-model`, with control = fast model and test = strong model. It applies to the brief and section calls of the first build only; chat edits always use the fast model. Model names come from env (`OPENAI_MODEL_FAST`, `OPENAI_MODEL_STRONG`). Primary metric: published within 7 days of `site_generated`. Secondary: build time, AI cost, survey score.
+- **Experiment:** `first-draft-model`, with variants `strong` (the baseline: the strong model, as before) and `fast` (the fast model chat edits use). It applies to the brief and section calls of a first build from a prompt only. A build with a template stays on the strong model, outside the experiment, with `model_variant` null; chat edits always use the fast model. The server sends the exposure (`$feature_flag_called`) only for a variant it used. Model names come from env (`OPENAI_MODEL_FAST`, `OPENAI_MODEL_STRONG`). Primary metric: published within 7 days of exposure (the start of the build). Secondary: build time, AI cost of brief and section calls, survey score.
 - **Survey:** once per user, right after their first build: "How close is this to what you wanted?" (1–5).
 
 ## Out of scope

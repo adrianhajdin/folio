@@ -18,8 +18,13 @@
 export const TEMPLATES = ["portfolio", "landing_page", "link_page"] as const;
 export type Template = (typeof TEMPLATES)[number];
 
-/** Variants of the `first-draft-model` experiment: control = fast model, test = strong model. */
-export type ModelVariant = "control" | "test";
+/**
+ * Variants of the `first-draft-model` experiment: `strong` (the baseline) builds
+ * the first draft on `OPENAI_MODEL_STRONG`, `fast` on `OPENAI_MODEL_FAST`, the
+ * chat edit model. Only first builds from a prompt are in it (lib/ai/first-draft-model.ts).
+ */
+export const MODEL_VARIANTS = ["strong", "fast"] as const;
+export type ModelVariant = (typeof MODEL_VARIANTS)[number];
 
 /** How the account was created, using Clerk's strategy names (e.g. `oauth_google`). */
 export type SignUpMethod = "email" | `oauth_${string}` | "other";
@@ -73,6 +78,20 @@ export type ClientEvents = {
     /** Whether the prompt contains a URL. */
     has_link: boolean;
   };
+  /**
+   * A first AI build finished in the editor (the draft is on the canvas). Sent
+   * from the browser because it triggers the first-draft survey, and PostHog's
+   * survey rules only see browser events. For analysis, use the server's
+   * `site_generated`, which can't be blocked and carries the model variant.
+   */
+  build_finished: {
+    site_id: string;
+    template: Template | null;
+    /** Sections on the page. */
+    sections: number;
+    /** Planned sections the build couldn't write (they wait for "Try again"). */
+    failed: number;
+  };
   paywall_shown: {
     reason: PaywallReason;
   };
@@ -87,11 +106,22 @@ export type ServerEvents = {
   signed_up: {
     method: SignUpMethod;
   };
+  /**
+   * The person reached an experiment and was served this variant. PostHog's own
+   * exposure event (copied into `$experiment_exposure`), sent by us rather than
+   * the SDK so that only a variant actually used counts (lib/analytics/flags.ts).
+   */
+  $feature_flag_called: {
+    /** The experiment's flag key. */
+    $feature_flag: "first-draft-model";
+    $feature_flag_response: ModelVariant;
+  };
   /** First AI build finished. */
   site_generated: {
     site_id: string;
     template: Template | null;
-    model_variant: ModelVariant;
+    /** The `first-draft-model` variant, or `null` outside the experiment (a template, or PostHog unavailable). */
+    model_variant: ModelVariant | null;
     /** Sections that made it onto the page. */
     sections: number;
     duration_ms: number;

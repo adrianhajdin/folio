@@ -33,7 +33,7 @@ const rawBrief = (over: Partial<RawBrief> = {}): RawBrief => ({
   ...over,
 });
 
-const ctx = { userId: "user_1", siteId: "site_1", traceId: "trace_1", model: "strong", variant: "test" as const, template: null };
+const ctx = { userId: "user_1", siteId: "site_1", traceId: "trace_1", model: "strong", variant: "strong" as const, template: null };
 
 beforeEach(() => parseStructured.mockReset());
 

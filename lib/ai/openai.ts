@@ -5,7 +5,6 @@ import OpenAI, { APIError } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import { getAppPostHog } from "@/lib/analytics/server";
-import type { ModelVariant } from "@/lib/analytics/events";
 
 /**
  * The one OpenAI client. When PostHog is configured it is PostHog's wrapper, so
@@ -148,20 +147,15 @@ export async function respond(args: RespondArgs): Promise<OpenAI.Responses.Respo
     : openai.responses.create(body, options);
 }
 
-/** The model for chat edits: the fast one, so a change lands in seconds. */
-export function chatModel(): string {
+/** The fast model: every chat edit, and first drafts in the experiment's `fast` variant. */
+export function fastModel(): string {
   return model("OPENAI_MODEL_FAST");
 }
 
-export type FirstDraftModel = { model: string; variant: ModelVariant };
-
-/**
- * The model for a site's first build (the brief and every section).
- *
- * The strong model for now. Step 11 lets the `first-draft-model` experiment
- * pick: control = `OPENAI_MODEL_FAST`, test = `OPENAI_MODEL_STRONG`. Until
- * then every build is reported as the `test` variant, which it matches.
- */
-export function firstDraftModel(): FirstDraftModel {
-  return { model: model("OPENAI_MODEL_STRONG"), variant: "test" };
+/** The strong model: first drafts, unless the experiment picks `fast` (lib/ai/first-draft-model.ts). */
+export function strongModel(): string {
+  return model("OPENAI_MODEL_STRONG");
 }
+
+/** The model for chat edits: the fast one, so a change lands in seconds. */
+export const chatModel = fastModel;

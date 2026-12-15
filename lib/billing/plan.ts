@@ -1,8 +1,8 @@
 import "server-only";
 
 import { createClerkClient } from "@clerk/nextjs/server";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
-import { DEFAULT_FREE_AI_ALLOWANCE, PRO_AI_ALLOWANCE, type PlanName } from "./plans";
+import { cacheLife, cacheTag, io, revalidateTag } from "next/cache";
+import type { PlanName } from "./plans";
 
 /**
  * Plans come from Clerk Billing, never from our database (AGENTS.md). Inside a
@@ -12,9 +12,6 @@ import { DEFAULT_FREE_AI_ALLOWANCE, PRO_AI_ALLOWANCE, type PlanName } from "./pl
 
 /** The Pro plan's key in Clerk (Dashboard → Billing → Plans → User plans). */
 export const PRO_PLAN = "pro";
-
-/** AI edits a month, by plan. Free is hard-coded until the `free-ai-allowance` flag (build step 11). */
-export const AI_ALLOWANCE: Record<PlanName, number> = { free: DEFAULT_FREE_AI_ALLOWANCE, pro: PRO_AI_ALLOWANCE };
 
 type Has = (params: { plan: string }) => boolean;
 
@@ -47,6 +44,9 @@ const proUntil = new Map<string, number>();
  * active is on Pro on the very next request, not hours later.
  */
 async function personalIsPro(userId: string): Promise<boolean> {
+  // The clock is read below, which Cache Components won't allow while prerendering
+  // (the session resolves during a prefetch): this keeps it to real requests.
+  await io();
   if ((proUntil.get(userId) ?? 0) > Date.now()) return true;
   const pro = (await activeProItem(userId)) !== null;
   if (pro) {

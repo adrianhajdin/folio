@@ -6,7 +6,8 @@ import { MAX_CHAT_HISTORY, MAX_CHAT_MESSAGE, type ChatResponse, type ChatTurn } 
 import { aiErrorMessage, chatModel, getOpenAI } from "@/lib/ai/openai";
 import { allow } from "@/lib/ai/rate-limit";
 import { refundAiEdit, reserveAiEdit } from "@/lib/ai/usage";
-import { AI_ALLOWANCE, currentPlan } from "@/lib/billing/plan";
+import { aiAllowance } from "@/lib/billing/allowance";
+import { currentPlan } from "@/lib/billing/plan";
 import { limitMessage } from "@/lib/billing/plans";
 import { canvasCss, MAX_CANVAS_CLASSES } from "@/lib/site/canvas-css";
 import { parseSiteContent } from "@/lib/site/parse";
@@ -100,7 +101,7 @@ export async function POST(request: Request) {
   }
 
   const plan = await currentPlan({ userId, orgId, has });
-  const reserved = await reserveAiEdit(userId, plan, AI_ALLOWANCE[plan]);
+  const reserved = await reserveAiEdit(userId, plan, await aiAllowance(userId, plan));
   if (!reserved.ok) return reply({ ok: false, message: limitMessage(reserved.limit), limit: reserved.limit }, 402);
 
   const traceId = crypto.randomUUID();

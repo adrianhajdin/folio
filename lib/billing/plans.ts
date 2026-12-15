@@ -5,7 +5,7 @@
 
 export type PlanName = "free" | "pro";
 
-/** The `free-ai-allowance` flag's default payload (docs/spec.md → Plans). Hard-coded until step 11. */
+/** Free's AI edits a month when the `free-ai-allowance` flag can't be read (lib/billing/allowance.ts). */
 export const DEFAULT_FREE_AI_ALLOWANCE = 10;
 
 export const PRO_AI_ALLOWANCE = 200;

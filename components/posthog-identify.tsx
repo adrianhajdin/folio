@@ -4,7 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import posthog from "posthog-js";
 import { useEffect } from "react";
 import { getBaseProperties } from "@/lib/analytics/events";
-import { clearPendingPrompt } from "@/lib/pending-prompt";
+import { clearOwnedPendingPrompt } from "@/lib/pending-prompt";
 
 /**
  * Ties PostHog to the Clerk account: identify by Clerk user ID once signed in,
@@ -20,11 +20,16 @@ export function PostHogIdentify() {
     if (!isLoaded) return;
     if (userId) {
       if (posthog.get_distinct_id() !== userId) posthog.identify(userId);
-    } else if (posthog.get_property("$user_state") === "identified") {
+      return;
+    }
+
+    // A sign-out redirect can remount this component with no prior Clerk state.
+    clearOwnedPendingPrompt();
+
+    if (posthog.get_property("$user_state") === "identified") {
       posthog.reset();
       // reset() also clears the base properties registered at init (instrumentation-client.ts).
       posthog.register(getBaseProperties());
-      clearPendingPrompt();
     }
   }, [isLoaded, userId]);
 

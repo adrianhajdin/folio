@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bara Bakehouse · Sourdough microbakery in Leith, Edinburgh</title>
+  <meta name="description" content="Sourdough, rye and cardamom buns, baked in a Leith garage since 2019. Preorder this week's bake, collect Friday or Saturday.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #F7F1E6;
+      --color-surface: #FFFDF8;
+      --color-fg: #2E2119;
+      --color-muted: #7A6A5C;
+      --color-line: #E3D8C6;
+      --color-accent: #C8452C;
+      --color-on-accent: #FFF8F0;
+      --font-display: "Young Serif", ui-serif, Georgia, serif;
+      --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    @layer base {
+      body { @apply bg-bg text-fg font-body antialiased; }
+      h1, h2, h3 { @apply font-display font-normal; }
+      ::selection { @apply bg-accent text-on-accent; }
+      a:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+        border-radius: 9999px;
+      }
+    }
+
+    /* Ticket torn from a pad: perforated top edge */
+    @utility ticket-edge {
+      background-image: radial-gradient(circle at 8px -2px, var(--color-bg) 6px, transparent 6.5px);
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+
+    @utility leader {
+      flex: 1 1 auto;
+      min-width: 1.5rem;
+      border-bottom: 2px dotted var(--color-line);
+      transform: translateY(-0.3em);
+    }
+
+    @utility no-scrollbar {
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+    }
+  </style>
+</head>
+<body class="md:py-10">
+
+<div class="mx-auto max-w-[28rem] bg-bg md:rounded-[28px] md:ring-1 md:ring-line md:shadow-[0_30px_80px_-30px_rgb(0_0_0/0.25)]">
+
+<!-- Section: Tabs -->
+<section id="tabs" aria-label="Page sections" class="sticky top-0 z-50 bg-bg/95 backdrop-blur border-b border-line md:rounded-t-[28px]">
+  <nav class="overflow-x-auto no-scrollbar">
+    <ul class="flex gap-2 px-4 py-3 w-max mx-auto">
+      <li><a href="#links" class="inline-flex items-center min-h-10 px-4 rounded-full border border-line bg-surface text-sm font-medium hover:border-fg">Links</a></li>
+      <li><a href="#this-week" class="inline-flex items-center min-h-10 px-4 rounded-full border border-line bg-surface text-sm font-medium hover:border-fg">This week</a></li>
+      <li><a href="#find-us" class="inline-flex items-center min-h-10 px-4 rounded-full border border-line bg-surface text-sm font-medium hover:border-fg">Find us</a></li>
+      <li><a href="#classes" class="inline-flex items-center min-h-10 px-4 rounded-full border border-line bg-surface text-sm font-medium hover:border-fg">Classes</a></li>
+    </ul>
+  </nav>
+</section>
+
+<main class="px-4 sm:px-5">
+
+<!-- Section: Header -->
+<section id="top" class="scroll-mt-20 pt-10 pb-8 text-center">
+  <img
+    src="https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=1200&q=80"
+    width="192" height="192"
+    alt="A round sourdough loaf being scored with a blade before baking"
+    class="mx-auto size-24 rounded-full object-cover ring-2 ring-accent ring-offset-4 ring-offset-bg bg-line">
+  <h1 class="mt-6 text-[36px] leading-[1.05]">Bara Bakehouse</h1>
+  <p class="mt-3 text-[17px] leading-snug max-w-[30ch] mx-auto">Sourdough, rye and cardamom buns, baked in a Leith garage since 2019.</p>
+  <p class="mt-3 text-sm text-muted"><span aria-hidden="true">📍</span> Leith, Edinburgh · Fri &amp; Sat only</p>
+</section>
+
+<!-- Section: Links -->
+<section id="links" class="scroll-mt-20 pb-10" aria-labelledby="links-heading">
+  <h2 id="links-heading" class="sr-only">Links</h2>
+  <ul class="grid gap-3">
+    <li>
+      <a href="https://bara.example/preorder" class="flex items-center gap-4 min-h-16 px-5 py-3 rounded-full bg-accent text-on-accent shadow-[0_8px_20px_-10px_rgb(0_0_0/0.4)] hover:brightness-95 transition">
+        <span class="text-xl shrink-0" aria-hidden="true">🥖</span>
+        <span class="min-w-0">
+          <span class="block font-bold">Preorder this week's bake</span>
+          <span class="block text-[13px] leading-snug">Closes Thursday 8pm · usually sells out by Wednesday</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="#classes" class="flex items-center gap-4 min-h-16 px-5 py-3 rounded-full bg-surface border border-line hover:border-fg transition-colors">
+        <span class="text-xl shrink-0" aria-hidden="true">🧑‍🍳</span>
+        <span class="min-w-0">
+          <span class="block font-bold">Book a sourdough class</span>
+          <span class="block text-[13px] text-muted leading-snug">Sun 24 Jan · 2 places left</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="mailto:hello@bara.example" class="flex items-center gap-4 min-h-16 px-5 py-3 rounded-full bg-surface border border-line hover:border-fg transition-colors">
+        <span class="text-xl shrink-0" aria-hidden="true">☕</span>
+        <span class="min-w-0">
+          <span class="block font-bold">Wholesale for cafés</span>
+          <span class="block text-[13px] text-muted leading-snug">Daily loaves for 9 cafés across Edinburgh</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="https://bara.example/newsletter" class="flex items-center gap-4 min-h-16 px-5 py-3 rounded-full bg-surface border border-line hover:border-fg transition-colors">
+        <span class="text-xl shrink-0" aria-hidden="true">✉️</span>
+        <span class="min-w-0">
+          <span class="block font-bold">Get the Monday bake list by email</span>
+          <span class="block text-[13px] text-muted leading-snug">Goes out at 9am when preorders open</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="https://bara.example/gift" class="flex items-center gap-4 min-h-16 px-5 py-3 rounded-full bg-surface border border-line hover:border-fg transition-colors">
+        <span class="text-xl shrink-0" aria-hidden="true">🎁</span>
+        <span class="min-w-0">
+          <span class="block font-bold">Gift a Bake-day box</span>
+          <span class="block text-[13px] text-muted leading-snug">£18, collect or local delivery</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<!-- Section: This week -->
+<section id="this-week" class="scroll-mt-20 pb-12">
+  <div class="relative bg-surface rounded-b-2xl shadow-[0_12px_30px_-18px_rgb(0_0_0/0.35)] -rotate-[0.4deg]">
+    <div class="ticket-edge h-2.5" aria-hidden="true"></div>
+    <div class="border-t-2 border-dashed border-line mx-4"></div>
+
+    <div class="px-5 sm:px-6 pt-6 pb-7">
+      <p class="absolute top-5 right-4 -rotate-6 border-2 border-accent text-accent rounded-md px-2.5 py-1 font-body font-bold text-[13px] tracking-[0.12em] uppercase" aria-hidden="true">Bake No. 312</p>
+
+      <h2 class="text-[26px] leading-tight pr-28">This week's bake</h2>
+      <p class="mt-1 text-sm text-muted">Bake No. 312 · 18–19 December</p>
+
+      <ul class="mt-6 grid gap-3.5 text-[16px]">
+        <li class="flex items-baseline gap-2">
+          <span>Country sourdough</span><span class="leader" aria-hidden="true"></span><span class="font-bold tabular-nums">£5.50</span>
+        </li>
+        <li class="flex items-baseline gap-2">
+          <span>Seeded rye</span><span class="leader" aria-hidden="true"></span><span class="font-bold tabular-nums">£6.00</span>
+        </li>
+        <li class="flex items-baseline gap-2">
+          <span>Cardamom buns <span class="text-muted text-sm">(pack of 4)</span></span><span class="leader" aria-hidden="true"></span><span class="font-bold tabular-nums">£9.50</span>
+        </li>
+        <li class="flex items-baseline gap-2 text-muted">
+          <span class="line-through decoration-muted">Brown butter cookies <span class="text-sm">(pack of 3)</span></span>
+          <span class="leader" aria-hidden="true"></span>
+          <span class="shrink-0 -rotate-3 border border-muted rounded px-1.5 text-[11px] font-bold uppercase tracking-[0.1em] no-underline">Sold out</span>
+          <span class="line-through tabular-nums"><span class="sr-only">was </span>£6.00</span>
+        </li>
+        <li class="flex items-baseline gap-2 pt-3.5 border-t border-line">
+          <span><span class="font-bold">Bake-day box</span><span class="block text-sm text-muted leading-snug">A loaf, 4 buns and a jar of rhubarb jam</span></span><span class="leader" aria-hidden="true"></span><span class="font-bold tabular-nums">£18.00</span>
+        </li>
+      </ul>
+
+      <div class="mt-7 pt-5 border-t-2 border-dashed border-line flex items-center justify-between gap-4">
+        <p class="text-sm font-medium leading-snug">Preorder by<br>Thursday 8pm</p>
+        <a href="https://bara.example/preorder" class="inline-flex items-center justify-center min-h-12 px-6 rounded-full bg-accent text-on-accent font-bold hover:brightness-95 transition shrink-0">Preorder now</a>
+      </div>
+    </div>
+  </div>
+
+  <img
+    src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80"
+    width="1200" height="750" loading="lazy"
+    alt="Freshly baked sourdough loaves cooling on a wire rack"
+    class="mt-6 w-full aspect-[16/10] object-cover rounded-2xl bg-line">
+</section>
+
+<!-- Section: Find us -->
+<section id="find-us" class="scroll-mt-20 pb-12">
+  <h2 class="text-[26px] leading-tight">Find us</h2>
+  <div class="mt-5 grid gap-3 min-[400px]:grid-cols-2">
+    <article class="bg-surface border border-line rounded-2xl p-5 flex flex-col">
+      <h3 class="text-lg leading-snug">Friday<span class="block text-sm font-body font-bold text-muted mt-0.5">Bakery door</span></h3>
+      <p class="mt-3 text-[15px] leading-snug">7 Coburg Lane, Leith EH6 6ET</p>
+      <p class="mt-1 text-[15px] font-bold">4–7pm</p>
+      <a href="https://maps.google.com/?q=7+Coburg+Lane,+Leith,+Edinburgh+EH6+6ET" class="mt-auto pt-4 inline-flex items-center min-h-12 font-bold text-accent underline underline-offset-4 decoration-2 hover:no-underline">Directions <span aria-hidden="true" class="ml-1">→</span><span class="sr-only"> to the bakery</span></a>
+    </article>
+    <article class="bg-surface border border-line rounded-2xl p-5 flex flex-col">
+      <h3 class="text-lg leading-snug">Saturday<span class="block text-sm font-body font-bold text-muted mt-0.5">Leith Market</span></h3>
+      <p class="mt-3 text-[15px] leading-snug">Dock Place, stall 14</p>
+      <p class="mt-1 text-[15px] font-bold">10am–4pm</p>
+      <a href="https://maps.google.com/?q=Dock+Place,+Leith,+Edinburgh" class="mt-auto pt-4 inline-flex items-center min-h-12 font-bold text-accent underline underline-offset-4 decoration-2 hover:no-underline">Directions <span aria-hidden="true" class="ml-1">→</span><span class="sr-only"> to Leith Market</span></a>
+    </article>
+  </div>
+  <p class="mt-4 text-sm text-muted text-center">Card or cash. Bring a bag, we'll bring the bread.</p>
+</section>
+
+<!-- Section: Classes -->
+<section id="classes" class="scroll-mt-20 pb-12">
+  <article class="bg-surface border border-line rounded-2xl overflow-hidden">
+    <img
+      src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80"
+      width="1200" height="800" loading="lazy"
+      alt="Hands kneading a ball of dough on a floured wooden table"
+      class="w-full aspect-[3/2] object-cover bg-line">
+    <div class="p-5 sm:p-6">
+      <p class="inline-flex items-center rounded-full bg-accent text-on-accent text-[13px] font-bold px-3 py-1">6 places · 2 left</p>
+      <h2 class="mt-4 text-[26px] leading-tight">Sourdough from scratch</h2>
+      <p class="mt-2 text-[15px] font-bold">Sun 24 January 2027 · 9am–1pm · £65</p>
+      <p class="mt-3 text-[15px] text-muted leading-relaxed">Mix, shape and bake your own loaf, and take home a jar of Bara's 7-year-old starter, Morag.</p>
+      <a href="https://bara.example/classes" class="mt-6 w-full inline-flex items-center justify-center min-h-12 px-6 rounded-full border-2 border-fg font-bold hover:bg-fg hover:text-surface transition-colors">Book a place</a>
+    </div>
+  </article>
+</section>
+
+<!-- Section: Reviews -->
+<section id="reviews" class="scroll-mt-20 pb-12" aria-labelledby="reviews-heading">
+  <h2 id="reviews-heading" class="sr-only">What people say</h2>
+  <div class="grid gap-6 text-center">
+    <figure>
+      <blockquote class="font-display italic text-[19px] leading-snug"><p>“The cardamom buns are the reason I get up on Saturdays.”</p></blockquote>
+      <figcaption class="mt-2 text-sm text-muted">Fiona, Leith</figcaption>
+    </figure>
+    <div class="mx-auto w-10 border-t border-line" aria-hidden="true"></div>
+    <figure>
+      <blockquote class="font-display italic text-[19px] leading-snug"><p>“Best rye in Edinburgh, and I'm Danish.”</p></blockquote>
+      <figcaption class="mt-2 text-sm text-muted">Mads, Portobello</figcaption>
+    </figure>
+  </div>
+</section>
+
+</main>
+
+<!-- Section: Footer -->
+<section id="footer" aria-label="Footer" class="border-t border-line px-4 py-8 text-center">
+  <footer>
+    <ul class="flex flex-wrap justify-center gap-2">
+      <li><a href="https://www.instagram.com/barabakehouse/" class="inline-flex items-center gap-1.5 min-h-12 px-4 rounded-full border border-line bg-surface text-sm font-bold hover:border-fg"><span aria-hidden="true">📷</span> @barabakehouse</a></li>
+      <li><a href="https://www.tiktok.com/" class="inline-flex items-center gap-1.5 min-h-12 px-4 rounded-full border border-line bg-surface text-sm font-bold hover:border-fg"><span aria-hidden="true">🎵</span> TikTok</a></li>
+      <li><a href="mailto:hello@bara.example" class="inline-flex items-center gap-1.5 min-h-12 px-4 rounded-full border border-line bg-surface text-sm font-bold hover:border-fg"><span aria-hidden="true">✉️</span> Email</a></li>
+    </ul>
+    <p class="mt-6 text-sm text-muted leading-relaxed">Bara Bakehouse · 7 Coburg Lane, Leith · Baked by Ailsa Brodie</p>
+    <p class="mt-1 text-sm text-muted">© 2026</p>
+  </footer>
+</section>
+
+</div>
+
+</body>
+</html>

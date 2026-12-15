@@ -4,8 +4,17 @@
 /* Site sections are compiled separately, per site, on the server (lib/site/css.ts).
    Their sample HTML and attack test strings must never reach the app's stylesheet. */
 @source not "../lib/site";
+/* The AI prompts are full of site class names too. */
+@source not "../lib/ai";
 @import "./theme.css";
 @import "./marketing.css";
+
+/* The agent's "working" dots (editor.html → .typing). */
+@keyframes folio-typing {
+  to {
+    opacity: 0.3;
+  }
+}
 
 @layer base {
   html {

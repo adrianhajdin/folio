@@ -1,0 +1,100 @@
+// Folio's database. Sites are stored as the JSON the site functions produce
+// (lib/site/types.ts); the columns around them are what we query by.
+// Plans and limits are never stored here: they come from Clerk (AGENTS.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// One row per Clerk account, created on its first signed-in request.
+model User {
+  /// The Clerk user ID.
+  id                String    @id
+  createdAt         DateTime  @default(now())
+  /// When `signed_up` was sent for this account. Null until PostHog accepted it.
+  signedUpTrackedAt DateTime?
+  /// When `subscription_started` was sent for the current Pro subscription. Null while
+  /// the account is Free. Not the plan: that only ever comes from Clerk (lib/billing/plan.ts).
+  proTrackedAt      DateTime?
+
+  sites Site[]
+  usage Usage[]
+}
+
+/// A site belongs to whoever was active when it was created: the person (`orgId` null)
+/// or their team (a Clerk organization, `orgId` set). Everyone on a team can see and edit
+/// its sites; only its admins can publish, unpublish or delete them (lib/auth/site-access.ts).
+model Site {
+  id               String    @id @default(uuid())
+  /// The person who created the site. For a personal site, its owner.
+  ownerId          String
+  owner            User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// The Clerk organization the site belongs to, or null for a personal site.
+  orgId            String?
+  /// Claimed on first publish, or in site settings. Stays claimed when the site is unpublished.
+  slug             String?   @unique
+  /// The draft the editor works on: `SiteContent` (page, theme, sections), already cleaned.
+  draft            Json
+  /// Goes up by one on every save. A save based on an older revision is refused,
+  /// so two open tabs can't silently overwrite each other.
+  revision         Int       @default(0)
+  /// What `/s/[slug]` shows: `PublishedSnapshot` without `at` (visible sections only,
+  /// plus their compiled CSS). Null while the site isn't live.
+  published        Json?
+  /// When the live version was published. Null while the site isn't live.
+  publishedAt      DateTime?
+  /// The first publish ever, kept through unpublishing, for `site_published.first_publish`.
+  firstPublishedAt DateTime?
+  /// When `site_edited` last went out for this site (at most once a minute).
+  editEventAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  versions SiteVersion[]
+  views    ViewDaily[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([orgId, updatedAt(sort: Desc)])
+}
+
+/// Earlier drafts of a site, newest last: undo after a reload walks back
+/// through them. At most `MAX_VERSIONS` (lib/db/sites.ts) per site.
+model SiteVersion {
+  /// Increasing, so it also orders a site's versions.
+  id        Int      @id @default(autoincrement())
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  /// `SiteContent`, as it was saved.
+  content   Json
+  createdAt DateTime @default(now())
+
+  @@index([siteId, id])
+}
+
+/// AI edits used per calendar month (UTC). The allowance itself comes from Clerk.
+model Usage {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// `YYYY-MM` in UTC.
+  month  String
+  count  Int    @default(0)
+
+  @@id([userId, month])
+}
+
+/// Unused: published-site views live in the sites PostHog project (docs/spec.md → Site views).
+/// Kept until a migration drops it; nothing reads or writes it.
+model ViewDaily {
+  siteId String
+  site   Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  date   DateTime @db.Date
+  source String
+  count  Int      @default(0)
+
+  @@id([siteId, date, source])
+}

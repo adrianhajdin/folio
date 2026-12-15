@@ -40,6 +40,15 @@ function getClient(project: Project): PostHog | null {
   return client;
 }
 
+/**
+ * The app project's PostHog client, for SDKs that send their own events: the
+ * LLM tracing wrapper in `lib/ai/openai.ts` sends `$ai_generation` through it.
+ * `null` when PostHog isn't configured (already logged in development).
+ */
+export function getAppPostHog(): PostHog | null {
+  return getClient("app");
+}
+
 function isSitesProjectEvent(event: ServerEventName): boolean {
   return (SITES_PROJECT_EVENTS as readonly ServerEventName[]).includes(event);
 }

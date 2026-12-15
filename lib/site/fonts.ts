@@ -36,7 +36,7 @@ export const SITE_FONTS = {
   Figtree: { category: "sans", weights: w(400, 500, 600, 700, 800) },
   "Instrument Serif": { category: "serif", weights: w(400), italic: true },
   "Instrument Sans": { category: "sans", weights: w(400, 500, 600, 700) },
-  "Bricolage Grotesque": { category: "sans", weights: w(400, 600, 800) },
+  "Bricolage Grotesque": { category: "sans", weights: w(400, 600, 700, 800) },
   Unbounded: { category: "display", weights: w(400, 500, 800) },
   Newsreader: { category: "serif", weights: w(400, 500, 600, 700) },
   "DM Serif Display": { category: "serif", weights: w(400) },

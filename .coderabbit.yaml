@@ -1,0 +1,6 @@
+# CodeRabbit (https://docs.coderabbit.ai/reference/configuration).
+# Review pull requests whatever branch they target, so stacked PRs get reviewed too.
+reviews:
+  auto_review:
+    base_branches:
+      - ".*"

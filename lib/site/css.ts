@@ -77,10 +77,18 @@ export async function compileSiteCss(
     .filter((s) => includeHidden || !s.hidden)
     .map((s) => s.html)
     .join("\n");
+  return compileClassesCss(classCandidates(html));
+}
+
+/**
+ * Minified CSS for a list of class names. The editor uses it to style classes
+ * a hand edit just added. Unsafe tokens are dropped, as in `classCandidates`.
+ */
+export async function compileClassesCss(candidates: readonly string[]): Promise<string> {
   const compiler = await compile(SITE_TAILWIND_INPUT, {
     base: process.cwd(),
     onDependency: () => {},
   });
-  const css = compiler.build(classCandidates(html));
+  const css = compiler.build(candidates.filter(isSafeClass));
   return optimize(css, { minify: true }).code;
 }

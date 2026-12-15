@@ -268,3 +268,29 @@ describe("sample site", () => {
     for (const section of site.sections) expect(findViolations(section.html)).toEqual([]);
   });
 });
+
+describe("keeping a given section id", () => {
+  it("createSite and insertSection keep a well-formed, free id", () => {
+    const site = ok(createSite({ ownerId: "u", sections: [{ id: "s_keep", name: "A", html: "<section>A</section>" }] })).site;
+    expect(site.sections[0].id).toBe("s_keep");
+    const added = ok(insertSection(site, { id: "s_new", name: "B", html: "<section>B</section>" }));
+    expect(added.change.sectionId).toBe("s_new");
+  });
+
+  it("refuses an id that is taken or malformed", () => {
+    const site = abc();
+    const taken = site.sections[0].id;
+    expect(errorCode(insertSection(site, { id: taken, name: "X", html: "<p>x</p>" }))).toBe("invalid_input");
+    expect(errorCode(insertSection(site, { id: '"><img src=x>', name: "X", html: "<p>x</p>" }))).toBe("invalid_input");
+    expect(errorCode(createSite({ ownerId: "u", sections: [{ id: "a", name: "A", html: "<p>a</p>" }, { id: "a", name: "B", html: "<p>b</p>" }] }))).toBe(
+      "invalid_input",
+    );
+  });
+
+  it("duplicateSection keeps a given id for the copy", () => {
+    const site = abc();
+    const done = ok(duplicateSection(site, site.sections[1].id, "s_copy"));
+    expect(done.site.sections[2].id).toBe("s_copy");
+    expect(errorCode(duplicateSection(site, site.sections[1].id, site.sections[0].id))).toBe("invalid_input");
+  });
+});

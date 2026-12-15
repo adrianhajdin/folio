@@ -9,6 +9,8 @@ const ALLOWED_ATTRS: Record<string, string[]> = {
   a: ["href", "target", "rel"],
   img: ["src", "alt"],
 };
+/** A template photo served by the app itself, e.g. `/templates/portfolio-portrait.webp`. */
+const TEMPLATE_IMAGE = /^\/templates\/[a-z0-9-]+\.(webp|jpg|png)$/;
 const SAFE_HREF = /^(https?:\/\/|mailto:|tel:|#[\w-]*$)/;
 const BANNED_CLASS = /url\(|image-set\(|\\|\/\//i;
 
@@ -28,7 +30,9 @@ export function findViolations(html: string): string[] {
           if (!allowed) problems.push(`attribute ${attr} on <${name}>`);
           if (attr.startsWith("on")) problems.push(`handler ${attr}`);
           if (attr === "href" && !SAFE_HREF.test(value)) problems.push(`href ${value}`);
-          if (attr === "src" && !value.startsWith(`https://${TEST_IMAGE_HOST}/`)) problems.push(`src ${value}`);
+          if (attr === "src" && !value.startsWith(`https://${TEST_IMAGE_HOST}/`) && !TEMPLATE_IMAGE.test(value)) {
+            problems.push(`src ${value}`);
+          }
           if (attr === "class" && BANNED_CLASS.test(value)) problems.push(`class ${value}`);
           if (attr === "target" && value !== "_blank" && value !== "_self") problems.push(`target ${value}`);
         }

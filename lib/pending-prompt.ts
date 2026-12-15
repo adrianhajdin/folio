@@ -17,6 +17,12 @@ export type PendingPrompt = {
   savedAt: number;
   /** Clerk user ID of the account it belongs to; `null` until an account claims it. */
   ownerId: string | null;
+  /**
+   * The editor already started a build from it once. The dashboard then stops
+   * sending people to the editor by itself, so a build that failed (out of AI
+   * edits, say) never keeps them from their sites; it offers the prompt instead.
+   */
+  tried: boolean;
 };
 
 export const PENDING_PROMPT_KEY = "folio:pending-prompt";
@@ -28,7 +34,7 @@ export const MAX_PROMPT_LENGTH = 10_000;
 
 /** `ownerId`: the signed-in account, or `null` for a visitor who hasn't signed up yet. */
 export function savePendingPrompt(prompt: string, template: Template | null, ownerId: string | null): void {
-  const value: PendingPrompt = { prompt: prompt.slice(0, MAX_PROMPT_LENGTH), template, savedAt: Date.now(), ownerId };
+  const value: PendingPrompt = { prompt: prompt.slice(0, MAX_PROMPT_LENGTH), template, savedAt: Date.now(), ownerId, tried: false };
   try {
     localStorage.setItem(KEY, JSON.stringify(value));
   } catch {
@@ -50,11 +56,27 @@ export function readPendingPrompt(viewerId: string): PendingPrompt | null {
 export function claimPendingPrompt(userId: string): void {
   const value = readStored();
   if (!value || value.ownerId !== null) return;
+  write({ ...value, ownerId: userId });
+}
+
+/** Marks the prompt as tried (the editor started a build from it), or not, to send them to the editor again. */
+export function markPendingPromptTried(tried: boolean): void {
+  const value = readStored();
+  if (value && value.tried !== tried) write({ ...value, tried });
+}
+
+function write(value: PendingPrompt): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...value, ownerId: userId }));
+    localStorage.setItem(KEY, JSON.stringify(value));
+    changed();
   } catch {
-    // Storage blocked: nothing to protect.
+    // Storage blocked: nothing to keep.
   }
+}
+
+/** Other tabs hear about a change from the browser; this one needs telling, for screens that show the prompt. */
+function changed(): void {
+  window.dispatchEvent(new StorageEvent("storage", { key: KEY }));
 }
 
 function readStored(): PendingPrompt | null {
@@ -69,7 +91,7 @@ function readStored(): PendingPrompt | null {
     }
     const template = TEMPLATES.find((t) => t === value.template) ?? null;
     const ownerId = typeof value.ownerId === "string" ? value.ownerId : null;
-    return { prompt: value.prompt, template, savedAt: value.savedAt, ownerId };
+    return { prompt: value.prompt, template, savedAt: value.savedAt, ownerId, tried: value.tried === true };
   } catch {
     return null;
   }
@@ -79,6 +101,7 @@ function readStored(): PendingPrompt | null {
 export function clearPendingPrompt(): void {
   try {
     localStorage.removeItem(KEY);
+    changed();
   } catch {
     // Nothing to clear.
   }

@@ -76,7 +76,12 @@ const ATTACKS: { name: string; html: string; mustNotContain: string[] }[] = [
   { name: "img lookalike host", html: `<img src="https://${TEST_IMAGE_HOST}.evil.example/a.png">`, mustNotContain: ["<img", "evil"] },
   { name: "img with userinfo trick", html: `<img src="https://${TEST_IMAGE_HOST}@evil.example/a.png">`, mustNotContain: ["<img", "evil"] },
   { name: "img data: src", html: `<img src="data:image/svg+xml;base64,PHN2Zz4=">`, mustNotContain: ["<img", "data:"] },
-  { name: "img srcset", html: `<img src="${BLOB_IMG}" srcset="https://evil.example/a.png 2x" alt="me">`, mustNotContain: ["srcset", "evil"] },
+  { name: "img from another Blob store", html: `<img src="https://other123.public.blob.vercel-storage.com/a.png">`, mustNotContain: ["<img", "other123"] },
+  { name: "img on blob host, other port", html: `<img src="https://${TEST_IMAGE_HOST}:8443/a.png">`, mustNotContain: ["<img", "8443"] },
+  { name: "img with backslashes", html: `<img src="https:\\\\${TEST_IMAGE_HOST}\\a.png">`, mustNotContain: ["<img"] },
+  { name: "img protocol-relative", html: `<img src="//${TEST_IMAGE_HOST}/a.png">`, mustNotContain: ["<img"] },
+  { name: "img from our app's API", html: `<img src="/api/images/import">`, mustNotContain: ["<img"] },
+  { name: "img srcset", html:`<img src="${BLOB_IMG}" srcset="https://evil.example/a.png 2x" alt="me">`, mustNotContain: ["srcset", "evil"] },
 
   // Parser tricks (mXSS)
   { name: "noscript breakout", html: `<noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript>`, mustNotContain: ["onerror", "alert", "<img"] },
@@ -150,8 +155,43 @@ describe("sanitizeSectionHtml: safe content", () => {
     expect(clean(`<img src="${BLOB_IMG}" alt="Maya">`).html).toBe(`<img src="${BLOB_IMG}" alt="Maya" />`);
   });
 
-  it("removes every image when no storage host is configured", () => {
+  it("reads the storage host however it was written in the env", () => {
+    for (const host of [TEST_IMAGE_HOST.toUpperCase(), `https://${TEST_IMAGE_HOST}/`, ` ${TEST_IMAGE_HOST} `]) {
+      expect(sanitizeSectionHtml(`<img src="${BLOB_IMG}" alt="Maya">`, { imageHost: host }).html).toContain(BLOB_IMG);
+    }
+  });
+
+  it("allows no image host when the setting isn't a hostname", () => {
+    for (const host of ["*", "vercel-storage.com/x y", "localhost"]) {
+      expect(sanitizeSectionHtml(`<img src="https://${host}/a.png">`, { imageHost: host }).html).toBe("");
+    }
+  });
+
+  it("removes every uploaded image when no storage host is configured", () => {
     expect(sanitizeSectionHtml(`<p>a</p><img src="${BLOB_IMG}">`, { imageHost: "" }).html).toBe("<p>a</p>");
+  });
+
+  it("keeps the template photos the app serves itself, with or without a storage host", () => {
+    const html = `<img src="/templates/portfolio-portrait.webp" alt="Noor" />`;
+    expect(clean(html).html).toBe(html);
+    expect(sanitizeSectionHtml(html, { imageHost: "" }).html).toBe(html);
+  });
+
+  it.each([
+    "/templates/../api/views",
+    "/templates/a/b.webp",
+    "/templates/photo.webp?next=1",
+    "/templates/photo.svg",
+    "/templates/Photo.webp",
+    "/templates/.webp",
+    "//templates/photo.webp",
+    "//evil.example/templates/photo.webp",
+    "https://evil.example/templates/photo.webp",
+    "templates/photo.webp",
+    "/api/views",
+    "/s/someone",
+  ])("removes an image at %j: not a template photo", (src) => {
+    expect(clean(`<p>a</p><img src="${src}" alt="x">`).html).toBe("<p>a</p>");
   });
 
   it("unwraps harmless tags that are not allowed and keeps their text", () => {

@@ -119,6 +119,10 @@ export function themeToCss(input: Theme): string {
     `:root{${declarations}color-scheme:${theme.mode};}` +
     `@layer base{body{background:var(--site-bg);color:var(--site-fg);font-family:var(--site-font-body);` +
     `-webkit-font-smoothing:antialiased;}` +
-    `h1,h2,h3,h4,h5,h6{font-family:var(--site-font-display);}}`
+    `h1,h2,h3,h4,h5,h6{font-family:var(--site-font-display);}` +
+    // Keyboard focus and text selection in the site's own accent, and menu links that glide to their section.
+    `a:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px;}` +
+    `::selection{background:var(--site-accent);color:var(--site-on-accent);}` +
+    `@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}}`
   );
 }

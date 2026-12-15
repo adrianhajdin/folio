@@ -5,3 +5,6 @@ minimumReleaseAgeExclude:
   - '@posthog/types@1.428.2'
 allowBuilds:
   core-js: false
+  # Prisma downloads its query and schema engines on install.
+  '@prisma/engines': true
+  prisma: true

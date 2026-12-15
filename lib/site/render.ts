@@ -16,7 +16,28 @@ export type RenderOptions = SanitizeOptions & {
   css: string;
   /** Include hidden sections (the editor shows them; visitors never do). */
   includeHidden?: boolean;
+  /**
+   * The page's public address. Adds what link previews read (Open Graph and
+   * Twitter tags) and a canonical link. Only published pages have one.
+   */
+  url?: string;
+  /**
+   * Adds the "Made with Folio" footer that Free sites show, linking to `href`
+   * (our landing page). Only published pages get it, never the editor canvas.
+   */
+  badge?: { href: string };
 };
+
+/** The badge's own CSS: it lives outside the sections, so the site's Tailwind CSS doesn't cover it. */
+const BADGE_CSS =
+  ".folio-badge{padding:28px 16px 32px;text-align:center;font:500 12px/1.4 system-ui,-apple-system,sans-serif;background:var(--site-bg)}" +
+  ".folio-badge a{display:inline-flex;align-items:center;gap:6px;color:var(--site-muted);text-decoration:none;border:1px solid var(--site-line);border-radius:999px;padding:5px 11px}" +
+  ".folio-badge a:hover{color:var(--site-fg)}" +
+  ".folio-badge i{width:7px;height:7px;border-radius:50%;background:var(--site-accent)}";
+
+function badgeHtml(href: string): string {
+  return `<footer class="folio-badge"><a href="${escapeHtml(href)}" target="_blank" rel="noopener"><i aria-hidden="true"></i>Made with Folio</a></footer>`;
+}
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
@@ -41,8 +62,21 @@ export function renderSiteDocument(content: SiteContent, options: RenderOptions)
     .join("\n");
 
   const title = escapeHtml(content.page.title || "Untitled");
-  const description = content.page.description
-    ? `<meta name="description" content="${escapeHtml(content.page.description)}">`
+  const desc = escapeHtml(content.page.description);
+  const description = desc ? `<meta name="description" content="${desc}">` : "";
+  const share = options.url
+    ? [
+        `<link rel="canonical" href="${escapeHtml(options.url)}">`,
+        `<meta property="og:type" content="website">`,
+        `<meta property="og:url" content="${escapeHtml(options.url)}">`,
+        `<meta property="og:title" content="${title}">`,
+        desc && `<meta property="og:description" content="${desc}">`,
+        `<meta name="twitter:card" content="summary">`,
+        `<meta name="twitter:title" content="${title}">`,
+        desc && `<meta name="twitter:description" content="${desc}">`,
+      ]
+        .filter(Boolean)
+        .join("\n")
     : "";
 
   return `<!DOCTYPE html>
@@ -52,15 +86,17 @@ export function renderSiteDocument(content: SiteContent, options: RenderOptions)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 ${description}
+${share}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${escapeHtml(fontsHref)}">
-<style>${safeStyleText(options.css)}${themeToCss(theme)}</style>
+<style>${safeStyleText(options.css)}${themeToCss(theme)}${options.badge ? BADGE_CSS : ""}</style>
 </head>
 <body>
 <main>
 ${body}
 </main>
+${options.badge ? badgeHtml(options.badge.href) : ""}
 </body>
 </html>
 `;

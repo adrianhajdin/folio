@@ -25,22 +25,27 @@ export type ModelVariant = "control" | "test";
 export type SignUpMethod = "email" | `oauth_${string}` | "other";
 
 /** Which site function a hand edit went through (`lib/site/ops.ts`). */
-export type SiteEditKind =
-  | "theme"
-  | "page_info"
-  | "section_insert"
-  | "section_update"
-  | "section_move"
-  | "section_duplicate"
-  | "section_delete"
-  | "section_hide";
+export const SITE_EDIT_KINDS = [
+  "theme",
+  "page_info",
+  "section_insert",
+  "section_update",
+  "section_move",
+  "section_duplicate",
+  "section_delete",
+  "section_hide",
+] as const;
+export type SiteEditKind = (typeof SITE_EDIT_KINDS)[number];
 
 /** What an AI chat edit was about. */
 export type AiEditScope = "element" | "section" | "page";
 
-/** Where a published-site view came from: the `?ref=` tag, normalized. */
-export const VIEW_SOURCES = ["direct", "linkedin", "github", "instagram", "resume", "other"] as const;
-export type ViewSource = (typeof VIEW_SOURCES)[number];
+/**
+ * Where a published-site view came from (lib/views/source.ts): the link's
+ * `utm_source` tag, else the referring site (`linkedin`, or a host like
+ * `dev.to`), else `direct`.
+ */
+export type ViewSource = string;
 
 /** Why the paywall opened. */
 export type PaywallReason = "ai_limit" | "badge" | "stats";
@@ -61,9 +66,9 @@ export type ClientEvents = {
   prompt_submitted: {
     /** Characters in the prompt. Never the prompt itself. */
     length: number;
-    /** Template preselected by the last example chip clicked, or `null` if none was. */
+    /** Template picked with a chip as the build's visual reference, or `null` if none was. */
     template: Template | null;
-    /** Whether the visitor clicked one of the example chips (Portfolio / Landing page / Link page). */
+    /** Whether the prompt is a chip's example text, sent as it was (Portfolio / Landing page / Link page). */
     used_example: boolean;
     /** Whether the prompt contains a URL. */
     has_link: boolean;
@@ -90,6 +95,8 @@ export type ServerEvents = {
     /** Sections that made it onto the page. */
     sections: number;
     duration_ms: number;
+    /** The site belongs to a team (a Clerk organization), not to the person who built it. */
+    team_site: boolean;
   };
   /** Hand-edit saved. Sent at most once a minute per site. */
   site_edited: {
@@ -99,8 +106,10 @@ export type ServerEvents = {
   site_published: {
     site_id: string;
     first_publish: boolean;
+    /** The site belongs to a team (a Clerk organization), not to the person who published it. */
+    team_site: boolean;
   };
-  /** A chat request changed the page (and used one AI edit). */
+  /** A chat request changed the page. (Every chat request costs one AI edit, changed or not.) */
   ai_edit_applied: {
     site_id: string;
     scope: AiEditScope;
@@ -109,12 +118,25 @@ export type ServerEvents = {
     /** AI edits left this month after this one. */
     edits_left: number;
   };
-  /** A published site was viewed. Goes to the separate sites project. */
+  /**
+   * A published site was viewed (once per visitor, site and UTC day counts;
+   * the dashboard counts distinct visitor ids). Goes to the separate sites
+   * project, without a person profile.
+   */
   site_viewed: {
+    /** Stays the same through renames, so the dashboard reads by it. */
+    site_id: string;
     slug: string;
     source: ViewSource;
+    /** The referring site's host only, never the full URL. */
+    referrer_host: string | null;
+    utm_source: string | null;
   };
-  /** Clerk billing webhook: a paid subscription began. */
+  /**
+   * A paid subscription began. Detected in the app, not by a webhook: the first
+   * signed-in page that sees the session on Pro (lib/auth/account.ts). Once per
+   * subscription.
+   */
   subscription_started: {
     plan: Plan;
   };

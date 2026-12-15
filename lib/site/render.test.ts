@@ -25,6 +25,20 @@ describe("renderSiteDocument", () => {
     expect(doc).toContain("<p>Hello</p>");
   });
 
+  it("adds share tags and a canonical link only for a published address", () => {
+    const page = content([section("<p>Hello</p>")], { title: `Maya "M"`, description: "Frontend engineer" });
+    const published = renderSiteDocument(page, { css: "", url: "https://folio.test/s/maya" });
+    expect(published).toContain(`<link rel="canonical" href="https://folio.test/s/maya">`);
+    expect(published).toContain(`<meta property="og:title" content="Maya &quot;M&quot;">`);
+    expect(published).toContain(`<meta property="og:description" content="Frontend engineer">`);
+    expect(published).toContain(`<meta property="og:url" content="https://folio.test/s/maya">`);
+    expect(published).toContain(`<meta name="twitter:card" content="summary">`);
+    expect(published).not.toContain("<script");
+    const preview = renderSiteDocument(page, { css: "" });
+    expect(preview).not.toContain("og:title");
+    expect(preview).not.toContain("canonical");
+  });
+
   it("escapes the title and description", () => {
     const doc = renderSiteDocument(
       content([], { title: `</title><script>alert(1)</script>`, description: `"><script>alert(2)</script>` }),
@@ -56,6 +70,21 @@ describe("renderSiteDocument", () => {
     const sections = [section("<p>shown</p>", false, "a"), section("<p>secret</p>", true, "b")];
     expect(renderSiteDocument(content(sections), { css: "" })).not.toContain("secret");
     expect(renderSiteDocument(content(sections), { css: "", includeHidden: true })).toContain("secret");
+  });
+
+  it("adds the Made with Folio badge only when asked, with its link escaped", () => {
+    const page = content([section("<p>Hello</p>")]);
+    const plain = renderSiteDocument(page, { css: "" });
+    expect(plain).not.toContain("Made with Folio");
+    expect(plain).not.toContain("folio-badge");
+
+    const badged = renderSiteDocument(page, { css: "", badge: { href: `https://folio.test/?a=1&b="x"` } });
+    expect(badged).toContain("Made with Folio");
+    expect(badged).toContain(`href="https://folio.test/?a=1&amp;b=&quot;x&quot;"`);
+    expect(badged).toContain(".folio-badge{");
+    // After the page content, outside <main>.
+    expect(badged.indexOf("folio-badge\"")).toBeGreaterThan(badged.indexOf("</main>"));
+    expect(badged).not.toMatch(/<script/i);
   });
 
   it("renders the sample without any script", () => {

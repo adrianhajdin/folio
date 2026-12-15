@@ -44,9 +44,17 @@ const CLASS_BANNED = ["url(", "image-set(", "image(", "src(", "cross-fade(", "el
 const MAX_CLASS_LENGTH = 120;
 
 export type SanitizeOptions = {
-  /** Hostname images may come from. Defaults to `NEXT_PUBLIC_BLOB_HOST`. Unset means no images. */
+  /** Hostname uploaded images may come from. Defaults to `NEXT_PUBLIC_BLOB_HOST`. Unset means no uploaded images. */
   imageHost?: string;
 };
+
+/**
+ * The photos that ship with the templates (lib/site/templates): files in
+ * `public/templates/`, served by this app. The only images allowed besides
+ * uploads, and only by this exact shape of path, so nothing else on our
+ * origin (an API route, a redirect) can be used as an image.
+ */
+const TEMPLATE_IMAGE = /^\/templates\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:webp|jpg|png)$/;
 
 export type SanitizeResult = {
   html: string;
@@ -71,13 +79,39 @@ export function cleanHref(raw: string): string | null {
   return value;
 }
 
+/**
+ * The Blob host setting as a bare lowercase hostname, so a value pasted as
+ * `https://Abc.public.blob.vercel-storage.com/` still works instead of
+ * quietly removing every upload. Anything that isn't a plain hostname is null.
+ */
+export function normalizeImageHost(raw: string | undefined): string | null {
+  const host = (raw ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/+$/, "");
+  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(host) ? host : null;
+}
+
+/**
+ * An image may come from two places only: our Blob store (over https, on its
+ * default port) or a template photo this app serves itself. No other host.
+ */
 export function isAllowedImageSrc(raw: string, imageHost: string | undefined): boolean {
-  if (!imageHost) return false;
   const value = raw.trim();
-  if (CONTROL_CHARS.test(value)) return false;
+  if (TEMPLATE_IMAGE.test(value)) return true;
+  const host = normalizeImageHost(imageHost);
+  if (!host || CONTROL_CHARS.test(value)) return false;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === imageHost && value.startsWith("https://");
+    return (
+      url.protocol === "https:" &&
+      url.hostname === host &&
+      url.port === "" &&
+      !url.username &&
+      !url.password &&
+      value.toLowerCase().startsWith(`https://${host}/`)
+    );
   } catch {
     return false;
   }

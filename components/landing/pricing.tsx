@@ -80,7 +80,7 @@ export function Pricing() {
               pro
               items={["200 AI edits a month", "Full visitor history, by source", "Remove the “Made with Folio” badge"]}
             />
-            <Link href="/sign-up" className={pill("lime", { className: "mt-auto" })}>
+            <Link href="/pricing" className={pill("lime", { className: "mt-auto" })}>
               Go Pro <span aria-hidden="true">→</span>
             </Link>
           </div>

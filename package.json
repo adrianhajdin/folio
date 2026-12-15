@@ -4,10 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.12.4",
@@ -15,24 +19,33 @@
     "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
     "@opentelemetry/resources": "^3.1.2",
     "@opentelemetry/sdk-logs": "^3.1.2",
+    "@posthog/ai": "^8.24.5",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@tailwindcss/node": "4.3.3",
+    "@vercel/blob": "^2.9.0",
     "htmlparser2": "^12.0.0",
     "next": "16.5.1",
+    "openai": "^7.72.0",
+    "pg": "^8.23.1",
     "posthog-js": "^1.458.8",
     "posthog-node": "^6.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sanitize-html": "^2.18.2",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

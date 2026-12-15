@@ -22,7 +22,20 @@ import {
  * undo. Persisting the result is the caller's job.
  */
 
-export type SectionInput = { name: string; html: string; hidden?: boolean };
+export type SectionInput = {
+  name: string;
+  html: string;
+  hidden?: boolean;
+  /**
+   * Keep this id instead of making a new one. Used when the same change is
+   * replayed on another copy of the site (the AI's edits run on the server,
+   * then again in the editor) so both copies end up identical.
+   */
+  id?: string;
+};
+
+/** What a section id may look like. Ids end up in the editor's DOM, so keep them plain. */
+const SECTION_ID = /^[A-Za-z][\w-]{0,63}$/;
 
 export type ThemePatch = Partial<Pick<Theme, "mode" | "accent" | "corners">> & {
   colors?: Partial<ThemeColors>;
@@ -70,6 +83,14 @@ function newSectionId(taken: readonly Section[]): string {
   do id = `s_${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
   while (taken.some((s) => s.id === id));
   return id;
+}
+
+/** The id a new section gets: the one asked for, if it is well formed and free, or a fresh one. */
+function sectionIdFor(wanted: unknown, taken: readonly Section[]): { ok: true; id: string } | { ok: false; error: SiteError } {
+  if (wanted === undefined) return { ok: true, id: newSectionId(taken) };
+  if (typeof wanted !== "string" || !SECTION_ID.test(wanted)) return err("invalid_input", "That section id isn’t valid.");
+  if (taken.some((s) => s.id === wanted)) return err("invalid_input", `There is already a section with id "${wanted}".`);
+  return { ok: true, id: wanted };
 }
 
 type CleanSection = { ok: true; name: string; html: string } | { ok: false; error: SiteError };
@@ -131,7 +152,9 @@ export function createSite(input: CreateSiteInput, options: OpOptions = {}): OpR
   for (const raw of input.sections ?? []) {
     const clean = cleanSection(raw.name, raw.html, options);
     if (!clean.ok) return clean;
-    sections.push({ id: newSectionId(sections), name: clean.name, html: clean.html, hidden: raw.hidden === true });
+    const id = sectionIdFor(raw.id, sections);
+    if (!id.ok) return id;
+    sections.push({ id: id.id, name: clean.name, html: clean.html, hidden: raw.hidden === true });
   }
   const problem = checkSiteSize(sections);
   if (problem) return { ok: false, error: problem };
@@ -189,9 +212,11 @@ export function insertSection(
 ): OpResult {
   const clean = cleanSection(input.name, input.html, options);
   if (!clean.ok) return clean;
+  const id = sectionIdFor(input.id, site.sections);
+  if (!id.ok) return id;
 
   const section: Section = {
-    id: newSectionId(site.sections),
+    id: id.id,
     name: clean.name,
     html: clean.html,
     hidden: input.hidden === true,
@@ -240,13 +265,15 @@ export function moveSection(site: Site, id: string, toIndex: number): OpResult {
   );
 }
 
-/** Copies a section and puts the copy right after it. */
-export function duplicateSection(site: Site, id: string): OpResult {
+/** Copies a section and puts the copy right after it. `copyId` keeps a given id for the copy (see `SectionInput.id`). */
+export function duplicateSection(site: Site, id: string, copyId?: string): OpResult {
   const found = findSection(site, id);
   if (!found) return notFound(id);
+  const newId = sectionIdFor(copyId, site.sections);
+  if (!newId.ok) return newId;
   const copy: Section = {
     ...found.section,
-    id: newSectionId(site.sections),
+    id: newId.id,
     name: cleanText(`${found.section.name} copy`, LIMITS.sectionName),
   };
   const next = withSections(site, site.sections.toSpliced(found.index + 1, 0, copy));

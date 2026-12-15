@@ -151,11 +151,18 @@ const SECTIONS: SectionInput[] = [
   { name: "Footer", html: FOOTER },
 ];
 
+export type SampleOptions = SanitizeOptions & {
+  /** Site id. Default `sample`. */
+  id?: string;
+  /** Include the hostile section (the dev render page shows it; the editor demo doesn't). Default true. */
+  includeHostile?: boolean;
+};
+
 /** The sample site, built one section at a time through `insertSection`. */
-export function buildSampleSite(options: SanitizeOptions = {}): Site {
+export function buildSampleSite({ id = "sample", includeHostile = true, ...options }: SampleOptions = {}): Site {
   let site = must(
     createSite({
-      id: "sample",
+      id,
       ownerId: "dev",
       page: {
         title: "Maya Okafor · Frontend engineer",
@@ -164,7 +171,10 @@ export function buildSampleSite(options: SanitizeOptions = {}): Site {
       theme: DEFAULT_THEME,
     }),
   );
-  for (const section of SECTIONS) site = must(insertSection(site, section, options));
+  for (const section of SECTIONS) {
+    if (!includeHostile && section.html === HOSTILE_SECTION_RAW) continue;
+    site = must(insertSection(site, section, options));
+  }
   return site;
 }
 

@@ -8,6 +8,11 @@ import type { Template } from "@/lib/analytics/events";
 import { MAX_PROMPT_LENGTH, savePendingPrompt } from "@/lib/pending-prompt";
 import { ArrowUpIcon, GitHubIcon } from "./icons";
 
+/**
+ * The template chips. A chip picks the template the build uses as its visual
+ * reference. It never touches what the visitor wrote: only an empty box gets
+ * the chip's example text, as a starting point.
+ */
 const EXAMPLES: { label: string; template: Template; text: string }[] = [
   {
     label: "Portfolio",
@@ -58,8 +63,18 @@ export function PromptBox() {
   function handleChange(value: string) {
     setText(value);
     if (error) setError(null);
-    // Clearing the box drops the chip's template: whatever they type next is their own.
-    if (!value.trim()) setTemplate(null);
+  }
+
+  /** Picks a template, or unpicks it on a second click. Their own text always stays. */
+  function pickTemplate(example: (typeof EXAMPLES)[number]) {
+    if (template === example.template) {
+      setTemplate(null);
+      textareaRef.current?.focus();
+      return;
+    }
+    setTemplate(example.template);
+    if (text.trim()) textareaRef.current?.focus();
+    else fill(example.text);
   }
 
   function addGitHub() {
@@ -91,12 +106,13 @@ export function PromptBox() {
     track("prompt_submitted", {
       length: prompt.length,
       template,
-      used_example: template !== null,
+      used_example: EXAMPLES.some((e) => e.text === prompt),
       has_link: LINK_PATTERN.test(prompt),
     });
     savePendingPrompt(prompt, template, userId ?? null);
-    // Signed-in visitors skip sign-up. TODO(step 6): go straight to the editor.
-    router.push(isSignedIn ? "/dashboard" : "/sign-up");
+    // Signed-in visitors go straight to the editor, which builds from the saved prompt.
+    // Everyone else signs up first; the dashboard then forwards them to the editor.
+    router.push(isSignedIn ? "/editor/new" : "/sign-up");
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -134,10 +150,8 @@ export function PromptBox() {
             type="button"
             className={chipClass}
             aria-pressed={template === example.template}
-            onClick={() => {
-              setTemplate(example.template);
-              fill(example.text);
-            }}
+            title={`Use the ${example.label} template's look`}
+            onClick={() => pickTemplate(example)}
           >
             {example.label}
           </button>

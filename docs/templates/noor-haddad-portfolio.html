@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noor Haddad · Independent product designer, Rotterdam</title>
+  <meta name="description" content="Noor Haddad is an independent product designer in Rotterdam. 9 years, 30+ shipped products. Booking projects from March 2027.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #F2EEE6;
+      --color-surface: #E8E2D6;
+      --color-fg: #191714;
+      --color-muted: #6B655C;
+      --color-line: #D6CFC2;
+      --color-accent: #C9401C;
+      --color-on-accent: #FFFFFF;
+      --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+      --font-body: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    @layer base {
+      html { -webkit-text-size-adjust: 100%; }
+      body { @apply bg-bg text-fg font-body antialiased; }
+      h1, h2, h3 { @apply font-display font-normal; }
+      em { @apply italic; }
+      ::selection { @apply bg-accent text-on-accent; }
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+      }
+    }
+
+    @utility label {
+      font-family: var(--font-body);
+      font-size: 12px;
+      line-height: 1.4;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 500;
+    }
+
+    @utility numeral-outline {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--color-fg);
+    }
+
+    @utility no-scrollbar {
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+    }
+
+    @utility focus-light {
+      &:focus-visible { outline-color: var(--color-on-accent); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Section: Navigation -->
+<section id="top" aria-label="Site navigation" class="sticky top-0 z-50 bg-bg border-b border-line">
+  <nav class="mx-auto max-w-[1440px] px-5 md:px-10 flex flex-col md:flex-row md:items-center md:justify-between">
+    <a href="#top" class="py-4 md:py-5 font-display text-2xl leading-none tracking-tight self-start">Noor Haddad</a>
+    <div class="-mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto no-scrollbar border-t border-line md:border-t-0">
+      <ul class="flex items-center gap-7 md:gap-9 py-3 md:py-5 whitespace-nowrap">
+        <li><a href="#work" class="label hover:text-accent transition-colors">Work</a></li>
+        <li><a href="#approach" class="label hover:text-accent transition-colors">Approach</a></li>
+        <li><a href="#experience" class="label hover:text-accent transition-colors">Experience</a></li>
+        <li><a href="#contact" class="label hover:text-accent transition-colors">Contact</a></li>
+        <li class="flex items-center gap-2 pl-7 md:pl-9 border-l border-line label text-muted">
+          <span class="block size-2 bg-accent rounded-full" aria-hidden="true"></span>
+          Booking from March 2027
+        </li>
+      </ul>
+    </div>
+  </nav>
+</section>
+
+<main>
+
+<!-- Section: Hero -->
+<section id="hero" class="scroll-mt-32 md:scroll-mt-24">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 pt-10 md:pt-16">
+    <p class="label text-muted mb-4 md:mb-6">Portfolio · Vol. 09 · 2026</p>
+    <h1 class="font-display text-[15vw] lg:text-[14vw] leading-[0.82] tracking-[-0.035em] whitespace-nowrap -ml-[0.04em]">
+      Noor <em>Haddad</em>
+    </h1>
+  </div>
+
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 mt-8 md:mt-12">
+    <ul class="grid grid-cols-2 lg:grid-cols-4 border-y border-line">
+      <li class="py-4 pr-4 border-b lg:border-b-0 border-line label">Product designer</li>
+      <li class="py-4 pl-4 border-l border-b lg:border-b-0 border-line label">Rotterdam, NL</li>
+      <li class="py-4 pr-4 lg:pl-4 lg:border-l border-line label">9 years, 30+ shipped products</li>
+      <li class="py-4 pl-4 border-l border-line label">Freelance since 2023</li>
+    </ul>
+  </div>
+
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 py-12 md:py-20 grid gap-10 lg:grid-cols-12 lg:gap-10 items-end">
+    <div class="lg:col-span-7 lg:order-1 order-2">
+      <p class="font-display text-[24px] md:text-[28px] leading-[1.25] max-w-[30ch]">
+        I design apps people open without thinking about it — <em>booking, payments, getting from A to B.</em>
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <a href="#contact" class="inline-flex items-center gap-3 bg-accent text-on-accent px-7 py-4 text-[15px] font-medium hover:bg-fg transition-colors">
+          Book a call <span aria-hidden="true">→</span>
+        </a>
+        <a href="#work" class="text-[15px] font-medium border-b border-fg pb-1 hover:text-accent hover:border-accent transition-colors">
+          See selected work ↓
+        </a>
+      </div>
+    </div>
+    <figure class="lg:col-span-4 lg:col-start-9 lg:order-2 order-1 max-w-[420px] lg:max-w-none">
+      <img
+        src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1600&q=80"
+        width="1200" height="1500"
+        alt="Portrait of Noor Haddad, a woman in her thirties with dark hair, photographed in soft natural daylight"
+        class="w-full aspect-[4/5] object-cover bg-surface grayscale-[15%]">
+      <figcaption class="label text-muted mt-3 flex justify-between">
+        <span>Noor Haddad</span><span>Rotterdam, 2026</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Section: Selected Work -->
+<section id="work" class="scroll-mt-32 md:scroll-mt-24 border-t border-fg">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10">
+    <header class="flex items-baseline justify-between py-6 md:py-8">
+      <h2 class="font-display text-4xl md:text-6xl leading-none">Selected <em>work</em></h2>
+      <p class="label text-muted">Index · 04 projects</p>
+    </header>
+
+    <!-- 01 -->
+    <article class="grid gap-8 lg:grid-cols-12 lg:gap-10 py-10 md:py-16 border-t border-line">
+      <figure class="lg:col-span-7 lg:order-2">
+        <img
+          src="https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=1600&q=80"
+          width="1600" height="1000" loading="lazy"
+          alt="A person cycling past canal houses on a narrow Dutch street"
+          class="w-full aspect-[16/10] object-cover bg-surface">
+      </figure>
+      <div class="lg:col-span-5 lg:order-1 flex flex-col">
+        <p class="font-display numeral-outline text-[104px] md:text-[160px] leading-[0.8] tracking-[-0.04em]" aria-hidden="true">01</p>
+        <p class="label text-muted mt-6">Bike-share app · 2024</p>
+        <h3 class="text-4xl md:text-5xl leading-none mt-3">Kade</h3>
+        <p class="mt-5 text-lg leading-relaxed max-w-[38ch]">Rebuilt the unlock-and-ride flow for 1.2 million riders. Unlock time went from 41 seconds to 9.</p>
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Disciplines">
+          <li class="label border border-line px-3 py-1.5">iOS</li>
+          <li class="label border border-line px-3 py-1.5">Android</li>
+          <li class="label border border-line px-3 py-1.5">Research</li>
+        </ul>
+        <a href="#contact" class="mt-8 lg:mt-auto lg:pt-8 self-start text-[15px] font-medium border-b border-fg pb-1 hover:text-accent hover:border-accent transition-colors">Read case study <span aria-hidden="true">→</span><span class="sr-only"> about Kade</span></a>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="grid gap-8 lg:grid-cols-12 lg:gap-10 py-10 md:py-16 border-t border-line">
+      <figure class="lg:col-span-7">
+        <img
+          src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1600&q=80"
+          width="1600" height="1000" loading="lazy"
+          alt="A calm, bright clinic room with white walls and soft daylight"
+          class="w-full aspect-[16/10] object-cover bg-surface">
+      </figure>
+      <div class="lg:col-span-5 flex flex-col">
+        <p class="font-display numeral-outline text-[104px] md:text-[160px] leading-[0.8] tracking-[-0.04em]" aria-hidden="true">02</p>
+        <p class="label text-muted mt-6">GP booking · 2023</p>
+        <h3 class="text-4xl md:text-5xl leading-none mt-3">Polder Health</h3>
+        <p class="mt-5 text-lg leading-relaxed max-w-[38ch]">Online appointments for 340 GP practices. No-shows dropped 23% in the first six months.</p>
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Disciplines">
+          <li class="label border border-line px-3 py-1.5">Web app</li>
+          <li class="label border border-line px-3 py-1.5">Accessibility</li>
+        </ul>
+        <a href="#contact" class="mt-8 lg:mt-auto lg:pt-8 self-start text-[15px] font-medium border-b border-fg pb-1 hover:text-accent hover:border-accent transition-colors">Read case study <span aria-hidden="true">→</span><span class="sr-only"> about Polder Health</span></a>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="grid gap-8 lg:grid-cols-12 lg:gap-10 py-10 md:py-16 border-t border-line">
+      <figure class="lg:col-span-7 lg:order-2">
+        <img
+          src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=80"
+          width="1600" height="1000" loading="lazy"
+          alt="A laptop on a desk showing an analytics dashboard with charts and tables"
+          class="w-full aspect-[16/10] object-cover bg-surface">
+      </figure>
+      <div class="lg:col-span-5 lg:order-1 flex flex-col">
+        <p class="font-display numeral-outline text-[104px] md:text-[160px] leading-[0.8] tracking-[-0.04em]" aria-hidden="true">03</p>
+        <p class="label text-muted mt-6">B2B invoicing · 2022–2025</p>
+        <h3 class="text-4xl md:text-5xl leading-none mt-3">Tessel</h3>
+        <p class="mt-5 text-lg leading-relaxed max-w-[38ch]">A design system of 140 components that let a team of 6 designers ship features 3× faster.</p>
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Disciplines">
+          <li class="label border border-line px-3 py-1.5">Design system</li>
+          <li class="label border border-line px-3 py-1.5">Figma</li>
+          <li class="label border border-line px-3 py-1.5">React</li>
+        </ul>
+        <a href="#contact" class="mt-8 lg:mt-auto lg:pt-8 self-start text-[15px] font-medium border-b border-fg pb-1 hover:text-accent hover:border-accent transition-colors">Read case study <span aria-hidden="true">→</span><span class="sr-only"> about Tessel</span></a>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article class="grid gap-8 lg:grid-cols-12 lg:gap-10 py-10 md:py-16 border-t border-line">
+      <figure class="lg:col-span-7">
+        <img
+          src="https://images.unsplash.com/photo-1543158181-e6f9f6712055?auto=format&fit=crop&w=1600&q=80"
+          width="1600" height="1000" loading="lazy"
+          alt="A small water taxi crossing the Maas in Rotterdam at dusk, city lights on the water"
+          class="w-full aspect-[16/10] object-cover bg-surface">
+      </figure>
+      <div class="lg:col-span-5 flex flex-col">
+        <p class="font-display numeral-outline text-[104px] md:text-[160px] leading-[0.8] tracking-[-0.04em]" aria-hidden="true">04</p>
+        <p class="label text-muted mt-6">Side project · 2025</p>
+        <h3 class="text-4xl md:text-5xl leading-none mt-3">Waterlijn</h3>
+        <p class="mt-5 text-lg leading-relaxed max-w-[38ch]">A ferry timetable app for Rotterdam's water taxis. 18,000 monthly users, rated 4.8 on the App Store.</p>
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Disciplines">
+          <li class="label border border-line px-3 py-1.5">Side project</li>
+          <li class="label border border-line px-3 py-1.5">iOS</li>
+        </ul>
+        <a href="#contact" class="mt-8 lg:mt-auto lg:pt-8 self-start text-[15px] font-medium border-b border-fg pb-1 hover:text-accent hover:border-accent transition-colors">Read case study <span aria-hidden="true">→</span><span class="sr-only"> about Waterlijn</span></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Section: Approach -->
+<section id="approach" class="scroll-mt-32 md:scroll-mt-24 bg-surface border-t border-fg">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 py-16 md:py-24">
+    <div class="flex items-baseline justify-between mb-10 md:mb-16">
+      <h2 class="font-display text-4xl md:text-6xl leading-none">How a project <em>runs</em></h2>
+      <p class="label hidden md:block">Approach</p>
+    </div>
+
+    <ol class="grid md:grid-cols-3 border-t border-fg/20">
+      <li class="py-8 md:py-10 md:pr-8 border-b md:border-b-0 border-fg/20">
+        <p class="font-display text-accent text-7xl md:text-8xl leading-none" aria-hidden="true">1</p>
+        <h3 class="text-3xl leading-tight mt-6">Week 1 — <em>Listen</em></h3>
+        <p class="mt-4 leading-relaxed max-w-[36ch]">I interview 6–8 users and the team to find where the product actually hurts. It ends with a one-page brief everyone signs off on.</p>
+      </li>
+      <li class="py-8 md:py-10 md:px-8 border-b md:border-b-0 md:border-l border-fg/20">
+        <p class="font-display text-accent text-7xl md:text-8xl leading-none" aria-hidden="true">2</p>
+        <h3 class="text-3xl leading-tight mt-6">Weeks 2–5 — <em>Make</em></h3>
+        <p class="mt-4 leading-relaxed max-w-[36ch]">Prototypes in Figma and in code, tested every Friday with real users. Each week's findings shape the next week's work.</p>
+      </li>
+      <li class="py-8 md:py-10 md:pl-8 md:border-l border-fg/20">
+        <p class="font-display text-accent text-7xl md:text-8xl leading-none" aria-hidden="true">3</p>
+        <h3 class="text-3xl leading-tight mt-6">Week 6 — <em>Hand over</em></h3>
+        <p class="mt-4 leading-relaxed max-w-[36ch]">You get a documented design file and a recorded walkthrough. Then two weeks of support after launch, so nothing gets lost.</p>
+      </li>
+    </ol>
+
+    <p class="mt-10 md:mt-14 pt-6 border-t border-fg/20 text-fg/80 text-[15px]">Typical engagement: 6 weeks, from €14,500.</p>
+  </div>
+</section>
+
+<!-- Section: Experience -->
+<section id="experience" class="scroll-mt-32 md:scroll-mt-24 border-t border-fg">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 py-16 md:py-24">
+    <div class="flex items-baseline justify-between mb-10 md:mb-16">
+      <h2 class="font-display text-4xl md:text-6xl leading-none"><em>Experience</em></h2>
+      <p class="label text-muted hidden md:block">2015 – now</p>
+    </div>
+
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-10">
+      <ol class="lg:col-span-8 border-t border-line">
+        <li class="grid grid-cols-[88px_1fr] md:grid-cols-[180px_1fr] gap-4 py-6 border-b border-line">
+          <p class="label text-muted pt-1.5">2023–now</p>
+          <div>
+            <h3 class="text-2xl md:text-3xl leading-tight">Independent product designer</h3>
+            <p class="text-muted mt-1">Rotterdam</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[88px_1fr] md:grid-cols-[180px_1fr] gap-4 py-6 border-b border-line">
+          <p class="label text-muted pt-1.5">2019–2023</p>
+          <div>
+            <h3 class="text-2xl md:text-3xl leading-tight">Lead product designer, Kade</h3>
+            <p class="text-muted mt-1">Amsterdam · Grew the design team from 1 to 7.</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[88px_1fr] md:grid-cols-[180px_1fr] gap-4 py-6 border-b border-line">
+          <p class="label text-muted pt-1.5">2017–2019</p>
+          <div>
+            <h3 class="text-2xl md:text-3xl leading-tight">Product designer, Tessel</h3>
+            <p class="text-muted mt-1">Utrecht</p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[88px_1fr] md:grid-cols-[180px_1fr] gap-4 py-6 border-b border-line">
+          <p class="label text-muted pt-1.5">2015–2017</p>
+          <div>
+            <h3 class="text-2xl md:text-3xl leading-tight">Interaction designer, Studio Veld</h3>
+            <p class="text-muted mt-1">Rotterdam</p>
+          </div>
+        </li>
+      </ol>
+
+      <aside class="lg:col-span-4 grid sm:grid-cols-2 lg:grid-cols-1 gap-12 content-start">
+        <div>
+          <h3 class="label border-b border-fg pb-3 font-body">Clients</h3>
+          <ul class="mt-2">
+            <li class="py-2.5 border-b border-line font-display text-2xl">Kade</li>
+            <li class="py-2.5 border-b border-line font-display text-2xl">Polder Health</li>
+            <li class="py-2.5 border-b border-line font-display text-2xl">Tessel</li>
+            <li class="py-2.5 border-b border-line font-display text-2xl">Gemeente Rotterdam</li>
+            <li class="py-2.5 border-b border-line font-display text-2xl">Bolder Bank</li>
+            <li class="py-2.5 border-b border-line font-display text-2xl">Veldwerk</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="label border-b border-fg pb-3 font-body">Talks</h3>
+          <p class="mt-4 font-display text-2xl leading-snug"><em>“Designing for the 40-second user”</em></p>
+          <p class="text-muted mt-2">Design Matters Copenhagen, 2025</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Section: Testimonials -->
+<section id="testimonials" class="scroll-mt-32 md:scroll-mt-24 border-t border-fg" aria-labelledby="testimonials-heading">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 py-16 md:py-24">
+    <h2 id="testimonials-heading" class="label text-muted mb-10 md:mb-14 font-body">What clients say</h2>
+    <div class="grid gap-14 lg:grid-cols-2 lg:gap-0">
+      <figure class="lg:pr-12">
+        <blockquote class="font-display italic text-[32px] md:text-[44px] leading-[1.1] tracking-[-0.01em]">
+          <p>“Noor found the problem we'd been designing around for two years, in her first week.”</p>
+        </blockquote>
+        <figcaption class="mt-8 pt-4 border-t border-line [font-variant-caps:all-small-caps] tracking-[0.08em] text-[17px]">
+          Joris van Dijk <span class="text-muted">· CPO, Kade</span>
+        </figcaption>
+      </figure>
+      <figure class="lg:pl-12 lg:border-l border-line">
+        <blockquote class="font-display italic text-[32px] md:text-[44px] leading-[1.1] tracking-[-0.01em]">
+          <p>“The handover was the best I've seen. Our engineers still open her Figma file daily.”</p>
+        </blockquote>
+        <figcaption class="mt-8 pt-4 border-t border-line [font-variant-caps:all-small-caps] tracking-[0.08em] text-[17px]">
+          Amara Mensah <span class="text-muted">· Head of Engineering, Tessel</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Section: Contact -->
+<section id="contact" class="scroll-mt-32 md:scroll-mt-24 bg-accent text-on-accent">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 py-20 md:py-32">
+    <p class="label mb-8">Contact</p>
+    <h2 class="font-display text-[44px] md:text-[72px] leading-[1] tracking-[-0.02em] max-w-[16ch]">
+      Have a product people should find <em>easier?</em>
+    </h2>
+    <a href="mailto:noor@noorhaddad.design" class="focus-light inline-block mt-12 md:mt-16 font-display text-[30px] sm:text-5xl md:text-7xl leading-none border-b-2 border-on-accent pb-2 break-all sm:break-normal hover:opacity-80 transition-opacity">noor@noorhaddad.design</a>
+    <p class="mt-8 text-[15px] md:text-base">Booking projects from March 2027 · Replies within 1 working day</p>
+
+    <ul class="mt-14 md:mt-20 pt-6 border-t border-on-accent/40 flex flex-wrap gap-x-10 gap-y-4">
+      <li><a href="https://www.linkedin.com/" class="focus-light label hover:opacity-80">LinkedIn <span aria-hidden="true">↗</span></a></li>
+      <li><a href="https://dribbble.com/" class="focus-light label hover:opacity-80">Dribbble <span aria-hidden="true">↗</span></a></li>
+      <li><a href="https://read.cv/" class="focus-light label hover:opacity-80">Read.cv <span aria-hidden="true">↗</span></a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- Section: Footer -->
+<section id="footer" aria-label="Footer" class="bg-bg">
+  <footer class="mx-auto max-w-[1440px] px-5 md:px-10 py-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[13px] text-muted">
+    <p>© 2026 Noor Haddad · KvK 81234567 · Rotterdam</p>
+    <a href="#top" class="text-fg hover:text-accent">Back to top ↑</a>
+  </footer>
+</section>
+
+</body>
+</html>

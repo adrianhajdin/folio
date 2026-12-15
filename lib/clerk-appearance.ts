@@ -84,8 +84,26 @@ export const authAppearance: Appearance = {
 };
 
 /**
+ * The team switcher in the app header (Clerk's <OrganizationSwitcher>), as a
+ * light pill like the prototype's .pill.light, sized to sit beside the user menu.
+ */
+export const teamSwitcherAppearance: Appearance = {
+  cssLayerName: CSS_LAYER,
+  elements: {
+    rootBox: "flex min-w-0",
+    organizationSwitcherTrigger:
+      "min-w-0 max-w-[220px] rounded-full border border-line bg-white py-1 pr-2.5 pl-1.5 text-[13.5px] text-ink shadow-none hover:border-[#c5d6c4] hover:bg-white focus-visible:ring-2 focus-visible:ring-green/35 max-sm:max-w-[150px]",
+    organizationPreviewMainIdentifier: "truncate text-[13.5px] font-medium text-ink",
+    userPreviewMainIdentifier: "truncate text-[13.5px] font-medium text-ink",
+    organizationSwitcherTriggerIcon: "text-muted",
+    organizationSwitcherPopoverCard: "rounded-[18px] border border-line shadow-[0_24px_60px_-28px_rgba(11,26,18,.45)]",
+  },
+};
+
+/**
  * Our wording for Clerk's headings. Without it they use the Clerk application's
  * name, which is an internal label. The nav says "Log in", so Clerk does too.
+ * Clerk Organizations are "teams" in Folio.
  */
 export const clerkLocalization: ProviderProps["localization"] = {
   signIn: {
@@ -105,5 +123,20 @@ export const clerkLocalization: ProviderProps["localization"] = {
       subtitleCombined: "Free to start. Your site is a few minutes away.",
       actionLink: "Log in",
     },
+  },
+  organizationSwitcher: {
+    personalWorkspace: "Personal account",
+    notSelected: "No team selected",
+    action__createOrganization: "Create a team",
+    action__manageOrganization: "Manage team",
+    membershipListLabel: "Your teams",
+  },
+  createOrganization: {
+    title: "Create a team",
+    formButtonSubmit: "Create team",
+    invitePage: { formButtonReset: "Skip for now" },
+  },
+  organizationProfile: {
+    navbar: { title: "Team", description: "Manage your team and who’s on it." },
   },
 };

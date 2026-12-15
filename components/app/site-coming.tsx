@@ -1,9 +1,8 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { pill } from "@/components/pill";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import type { Template } from "@/lib/analytics/events";
 import { claimPendingPrompt, PENDING_PROMPT_KEY, readPendingPrompt } from "@/lib/pending-prompt";
 
@@ -24,9 +23,14 @@ function subscribe(onChange: () => void): () => void {
 }
 const getServerSnapshot = () => undefined;
 
-/** "Your site is coming": the prompt from the landing page, kept through sign-up. */
-export function SiteComing() {
+/**
+ * On the dashboard: a prompt waiting from the landing page goes straight to
+ * the editor, which builds the site from it. Without one, shows `children`
+ * (the list of sites).
+ */
+export function SiteComing({ children }: { children: ReactNode }) {
   const { isLoaded, userId } = useAuth();
+  const router = useRouter();
   // Until Clerk knows who is signed in, show nothing rather than someone else's prompt.
   const getSnapshot = useCallback(
     () => (isLoaded && userId ? JSON.stringify(readPendingPrompt(userId)) : undefined),
@@ -37,37 +41,22 @@ export function SiteComing() {
 
   // The first account to open a prompt written before sign-up owns it from then on.
   useEffect(() => {
-    if (userId && pending && pending.ownerId === null) claimPendingPrompt(userId);
-  }, [userId, pending]);
+    if (!userId || !pending) return;
+    if (pending.ownerId === null) claimPendingPrompt(userId);
+    router.replace("/editor/new");
+  }, [userId, pending, router]);
 
-  if (pending === undefined) return null; // First paint on the server; the client fills it in at once.
+  // On the server, and until Clerk loads, there's no prompt to know of: show the sites.
+  if (!pending) return children;
 
-  if (!pending) {
-    return (
-      <section className="mx-auto w-full max-w-[680px] py-14 text-center md:py-20">
-        <span className="text-[13px] font-semibold tracking-[.02em] text-green">Your site</span>
-        <h1 className="mt-3 mb-4 font-serif text-[clamp(36px,5vw,52px)] leading-[1.05] font-normal tracking-[-.018em]">
-          Tell us what to <em className="text-green italic">build.</em>
-        </h1>
-        <p className="mx-auto mb-7 max-w-[30em] text-muted">
-          Describe your site in a sentence or two, or paste your resume. Folio designs and writes it from there.
-        </p>
-        <Link href="/#prompt" className={pill("green")}>
-          Describe your site <span aria-hidden="true">→</span>
-        </Link>
-      </section>
-    );
-  }
-
+  // A prompt is waiting: on the way to the editor.
   return (
-    <section className="mx-auto w-full max-w-[680px] py-14 md:py-20">
+    <section className="mx-auto w-full max-w-[680px] py-14 md:py-20" aria-busy="true">
       <span className="text-[13px] font-semibold tracking-[.02em] text-green">You’re in</span>
       <h1 className="mt-3 mb-4 font-serif text-[clamp(36px,5vw,52px)] leading-[1.05] font-normal tracking-[-.018em]">
         Your site is <em className="text-green italic">coming.</em>
       </h1>
-      <p className="mb-8 max-w-[34em] text-muted">
-        We kept what you wrote. Folio will design your page from it and write it section by section.
-      </p>
+      <p className="mb-8 max-w-[34em] text-muted">Opening the editor. Folio will design your page from what you wrote.</p>
 
       {/* .cx card from the prototype */}
       <figure className="m-0 rounded-[22px] border border-line bg-[linear-gradient(180deg,#ffffff_0%,#f7faf6_100%)] p-[22px] shadow-[inset_0_1px_0_#fff,0_24px_50px_-38px_rgba(16,70,34,.45)]">
@@ -83,11 +72,6 @@ export function SiteComing() {
           {pending.prompt}
         </blockquote>
       </figure>
-
-      <p className="mt-6 flex items-center gap-2 text-[13.5px] text-muted">
-        <span className="size-[7px] shrink-0 rounded-full bg-lime shadow-[0_0_6px_var(--color-lime)]" aria-hidden="true" />
-        Building from your description is coming soon. It’s saved in this browser until then.
-      </p>
     </section>
   );
 }

@@ -51,12 +51,17 @@ export async function POST(request: NextRequest) {
   if (!checked.ok) return done();
 
   const now = new Date();
-  const visitor = visitorId(clientIp(request.headers), userAgent ?? "", now);
-  if (!visitor || !allow("view", `${checked.slug}:${visitor}`)) return done();
+  const ip = clientIp(request.headers);
+  // The daily IP-only hash is stable across slugs and user agents and keeps
+  // raw IP addresses out of limiter storage.
+  const caller = visitorId(ip, "", now);
+  if (!caller || !allow("viewIp", caller)) return done();
 
   try {
     const siteId = await liveSiteId(checked.slug);
     if (!siteId) return done();
+    const visitor = visitorId(ip, userAgent ?? "", now);
+    if (!visitor || !allow("view", `${checked.slug}:${visitor}`)) return done();
 
     const { source, referrerHost, utmSource } = viewOrigin({
       referrer: body.referrer,

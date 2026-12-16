@@ -4,7 +4,7 @@ import { OpenAI as TracedOpenAI } from "@posthog/ai/openai";
 import OpenAI, { APIError } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
-import { getAppPostHog } from "@/lib/analytics/server";
+import { getAppPostHog, requestBaseProperties } from "@/lib/analytics/server";
 
 /**
  * The one OpenAI client. When PostHog is configured it is PostHog's wrapper, so
@@ -96,7 +96,7 @@ export async function parseStructured<S extends z.ZodType>(args: ParseArgs<S>): 
             ...body,
             posthogDistinctId: args.trace.distinctId,
             posthogTraceId: args.trace.traceId,
-            posthogProperties: { ...args.trace.properties, $ai_span_name: args.trace.spanName },
+            posthogProperties: { ...args.trace.properties, ...(await requestBaseProperties()), $ai_span_name: args.trace.spanName },
             // Send before the function finishes; serverless may freeze right after.
             posthogCaptureImmediate: true,
           },
@@ -139,7 +139,7 @@ export async function respond(args: RespondArgs): Promise<OpenAI.Responses.Respo
           ...body,
           posthogDistinctId: args.trace.distinctId,
           posthogTraceId: args.trace.traceId,
-          posthogProperties: { ...args.trace.properties, $ai_span_name: args.trace.spanName },
+          posthogProperties: { ...args.trace.properties, ...(await requestBaseProperties()), $ai_span_name: args.trace.spanName },
           posthogCaptureImmediate: true,
         },
         options,

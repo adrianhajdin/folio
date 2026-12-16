@@ -20,6 +20,8 @@ import { auth, clerkClient, type User } from "@clerk/nextjs/server";
 import { after } from "next/server";
 import { captureConfirmed } from "@/lib/analytics/server";
 import type { SignUpMethod } from "@/lib/analytics/events";
+import type { Swarm } from "@/lib/analytics/swarm";
+import { currentSwarm } from "@/lib/analytics/swarm-server";
 import { activeProItem, currentPlan, expireOwnerPlan } from "@/lib/billing/plan";
 import type { PlanName } from "@/lib/billing/plans";
 import { db } from "@/lib/db/client";
@@ -49,10 +51,12 @@ export async function requireAccount(): Promise<{ userId: string; plan: PlanName
   const { userId, orgId, orgRole, has } = await auth.protect();
   const plan = await currentPlan({ userId, orgId, has });
   const actor: Actor = { userId, orgId: orgId ?? null, orgRole: orgRole ?? null };
+  // A page can't read cookies inside after(), so find out here if this is an AI test user.
+  const swarm = await currentSwarm();
   // After the response, so the checks never slow the page down.
   after(async () => {
-    await ensureUser(userId);
-    await syncPlan(userId, plan);
+    await ensureUser(userId, swarm);
+    await syncPlan(userId, plan, swarm);
   });
   return { userId, plan, actor };
 }
@@ -61,7 +65,7 @@ export async function requireAccount(): Promise<{ userId: string; plan: PlanName
 const known = new Set<string>();
 
 /** Creates the user row if it's missing, and sends `signed_up` once per account. */
-async function ensureUser(userId: string): Promise<void> {
+async function ensureUser(userId: string, swarm: Swarm | null): Promise<void> {
   if (known.has(userId)) return;
   known.add(userId);
   try {
@@ -83,6 +87,7 @@ async function ensureUser(userId: string): Promise<void> {
     const sent = await captureConfirmed("signed_up", {
       distinctId: userId,
       properties: { method: signUpMethod(user) },
+      swarm,
       uuid: stableUuid(`signed_up:${userId}`),
       timestamp: new Date(user.createdAt),
     });
@@ -106,7 +111,7 @@ async function ensureUser(userId: string): Promise<void> {
  * the last plan seen would be per server instance, and an instance that last
  * saw the account on Pro would miss a cancel and resubscribe handled elsewhere.
  */
-async function syncPlan(userId: string, plan: PlanName): Promise<void> {
+async function syncPlan(userId: string, plan: PlanName, swarm: Swarm | null): Promise<void> {
   try {
     const row = await db.user.findUnique({ where: { id: userId }, select: { proTrackedAt: true } });
     if (!row) return; // ensureUser failed; both run again on the next page.
@@ -120,6 +125,7 @@ async function syncPlan(userId: string, plan: PlanName): Promise<void> {
       const sent = await captureConfirmed("subscription_started", {
         distinctId: userId,
         properties: { plan: "pro" },
+        swarm,
         uuid: stableUuid(`subscription_started:${item.id}`),
         timestamp: item.since,
       });

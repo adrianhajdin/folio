@@ -2,10 +2,13 @@ import { after } from "next/server";
 import { PostHog } from "posthog-node";
 import {
   getBaseProperties,
+  type BaseProperties,
   SITES_PROJECT_EVENTS,
   type ServerEventName,
   type ServerEvents,
 } from "./events";
+import type { Swarm } from "./swarm";
+import { currentSwarm } from "./swarm-server";
 
 // Server-only: imports posthog-node. Never import this from a client component.
 
@@ -53,22 +56,38 @@ function isSitesProjectEvent(event: ServerEventName): boolean {
   return (SITES_PROJECT_EVENTS as readonly ServerEventName[]).includes(event);
 }
 
+/**
+ * The base properties for anything sent to PostHog while handling a request,
+ * marked if an AI test user made it. For SDKs that send their own events
+ * (lib/ai/openai.ts); `capture` adds them itself.
+ */
+export async function requestBaseProperties(): Promise<BaseProperties> {
+  return getBaseProperties({ swarm: await currentSwarm() });
+}
+
 type CaptureOptions<E extends ServerEventName> = {
   distinctId: string;
   properties: ServerEvents[E];
   simulated?: boolean;
+  /**
+   * The AI test user behind the event. Looked up from the request when left
+   * out. A page that sends events inside `after()` can't do that there, so it
+   * must read `currentSwarm()` first and pass it.
+   */
+  swarm?: Swarm | null;
   uuid?: string;
   timestamp?: Date;
 };
 
 /** Sends now. Resolves `true` once PostHog accepted the event, `false` if it was skipped or failed. */
-function send<E extends ServerEventName>(
+async function send<E extends ServerEventName>(
   event: E,
-  { distinctId, properties, simulated, uuid, timestamp }: CaptureOptions<E>,
+  { distinctId, properties, simulated, swarm, uuid, timestamp }: CaptureOptions<E>,
 ): Promise<boolean> {
   const toSites = isSitesProjectEvent(event);
   const client = getClient(toSites ? "sites" : "app");
-  if (!client) return Promise.resolve(false);
+  if (!client) return false;
+  const from = swarm === undefined ? await currentSwarm() : swarm;
 
   return client
     .captureImmediate({
@@ -78,7 +97,7 @@ function send<E extends ServerEventName>(
       timestamp,
       properties: {
         ...properties,
-        ...getBaseProperties({ simulated }),
+        ...getBaseProperties({ simulated, swarm: from }),
         ...(toSites && { $process_person_profile: false }),
       },
     })
@@ -102,7 +121,11 @@ function send<E extends ServerEventName>(
  * - Never throws: a failed send is logged, not surfaced to the user.
  */
 export function capture<E extends ServerEventName>(event: E, options: CaptureOptions<E>): Promise<void> {
-  const run = () => send(event, options).then(() => {});
+  // Read now, while the request is certainly still there, not after the response.
+  const swarm = options.swarm === undefined ? currentSwarm() : Promise.resolve(options.swarm);
+  const run = async () => {
+    await send(event, { ...options, swarm: await swarm });
+  };
   try {
     after(run);
     return Promise.resolve();

@@ -1,4 +1,6 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse, type NextProxy } from "next/server";
+import { enterSwarm } from "@/lib/analytics/swarm-server";
 
 /**
  * Pages anyone can open. Every other page needs an account.
@@ -22,12 +24,28 @@ function isPublic(pathname: string): boolean {
   );
 }
 
-export default clerkMiddleware(async (auth, req) => {
+const clerk = clerkMiddleware(async (auth, req) => {
   if (!isPublic(req.nextUrl.pathname)) await auth.protect();
 });
 
+/**
+ * AI test users come first: a link with the right `SWARM_KEY` sets their
+ * cookie and redirects to the clean address (lib/analytics/swarm-server.ts).
+ * Every other request goes on as usual.
+ */
+const proxy: NextProxy = (req, event) => {
+  const entered = enterSwarm(req);
+  if (entered) return entered;
+  // Published sites only get here with `?swarm=`, and still skip Clerk.
+  if (req.nextUrl.pathname.startsWith("/s/")) return NextResponse.next();
+  return clerk(req, event);
+};
+
+export default proxy;
+
 export const config = {
   matcher: [
+    { source: "/s/:path*", has: [{ type: "query", key: "swarm" }] },
     "/((?!_next|s/|ingest(?:/|$)|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],

@@ -3,7 +3,7 @@
 import { useAuth } from "@clerk/nextjs";
 import posthog from "posthog-js";
 import { useEffect } from "react";
-import { getBaseProperties } from "@/lib/analytics/events";
+import { browserBaseProperties } from "@/lib/analytics/client";
 import { clearOwnedPendingPrompt } from "@/lib/pending-prompt";
 
 /**
@@ -29,7 +29,7 @@ export function PostHogIdentify() {
     if (posthog.get_property("$user_state") === "identified") {
       posthog.reset();
       // reset() also clears the base properties registered at init (instrumentation-client.ts).
-      posthog.register(getBaseProperties());
+      posthog.register(browserBaseProperties());
     }
   }, [isLoaded, userId]);
 

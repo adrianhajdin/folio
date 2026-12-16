@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { allow } from "@/lib/ai/rate-limit";
 import { capture } from "@/lib/analytics/server";
+import { readSwarm } from "@/lib/analytics/swarm-server";
 import { liveSiteId } from "@/lib/site/public-page";
 import { checkSlug } from "@/lib/site/slug";
 import { isBot, viewOrigin } from "@/lib/views/source";
@@ -13,6 +14,10 @@ import { clientIp, visitorId } from "@/lib/views/visitor";
  * aren't live are dropped quietly. Everything else goes to the sites PostHog
  * project as `site_viewed`, with a daily visitor hash as its distinct id and
  * no person profile.
+ *
+ * AI test users (lib/analytics/swarm.ts) run in automated browsers but aren't
+ * bots here: their views are sent, marked `simulated`, and the dashboard
+ * leaves those out (lib/views/stats.ts).
  *
  * Always answers 204: the beacon never reads the response, and a visitor's
  * page must never see an error because of us.
@@ -30,7 +35,8 @@ const done = () => new Response(null, { status: 204, headers: { "Cache-Control":
 
 export async function POST(request: NextRequest) {
   const userAgent = request.headers.get("user-agent");
-  if (isBot(userAgent)) return done();
+  const swarm = readSwarm(request.cookies);
+  if (!swarm && isBot(userAgent)) return done();
 
   // The counter runs on our own /s/ pages. A post from anywhere else is someone inflating numbers.
   const origin = request.headers.get("origin");
@@ -71,6 +77,7 @@ export async function POST(request: NextRequest) {
     await capture("site_viewed", {
       distinctId: visitor,
       timestamp: now,
+      swarm,
       properties: {
         site_id: siteId,
         slug: checked.slug,

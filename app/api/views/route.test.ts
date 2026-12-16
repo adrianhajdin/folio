@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import { expect, it, vi } from "vitest";
 import * as limiter from "@/lib/ai/rate-limit";
 import { capture } from "@/lib/analytics/server";
+import { SWARM_COOKIE } from "@/lib/analytics/swarm";
+import { enterSwarm } from "@/lib/analytics/swarm-server";
 import { liveSiteId } from "@/lib/site/public-page";
 import { POST } from "./route";
 
@@ -35,4 +37,28 @@ it("limits lookups per caller and only reserves visitor quota for live sites", a
     properties: expect.objectContaining({ site_id: "site-id", slug: "live-page" }),
   }));
   allow.mockRestore();
+});
+
+it("counts AI test users in headless browsers, marked, and still drops other bots", async () => {
+  vi.stubEnv("SWARM_KEY", "test-key");
+  vi.mocked(liveSiteId).mockResolvedValue("site-id");
+  vi.mocked(capture).mockClear();
+  const headless = (cookie: string) =>
+    POST(new NextRequest("https://folio.site/api/views", {
+      method: "POST",
+      headers: { "user-agent": "Mozilla/5.0 HeadlessChrome/143.0.0.0", "x-forwarded-for": "192.0.2.3", cookie },
+      body: JSON.stringify({ slug: "live-page" }),
+    }));
+
+  await headless("");
+  await headless(`${SWARM_COOKIE}=${encodeURIComponent("persona=student&run=r1&sig=forged")}`);
+  expect(capture).not.toHaveBeenCalled();
+
+  const entered = enterSwarm(new NextRequest("https://folio.site/s/live-page?swarm=student&run=r1&key=test-key"));
+  await headless(entered!.headers.get("set-cookie")!.split("; ")[0]);
+  expect(capture).toHaveBeenCalledExactlyOnceWith(
+    "site_viewed",
+    expect.objectContaining({ swarm: { persona: "student", run: "r1" } }),
+  );
+  vi.unstubAllEnvs();
 });

@@ -6,9 +6,10 @@
  * `lib/analytics/server.ts` (server); both only accept names defined here.
  * To add an event, add it to `ClientEvents` or `ServerEvents` below.
  *
- * Every event also carries `BaseProperties` (`environment`, `simulated`),
- * added by the helpers. Callers never pass them.
+ * Every event also carries `BaseProperties` (`environment`, `simulated`, and
+ * which AI test user sent it), added by the helpers. Callers never pass them.
  */
+import type { Swarm } from "./swarm";
 
 // ---------------------------------------------------------------------------
 // Property value types
@@ -185,8 +186,12 @@ export const SITES_PROJECT_EVENTS = ["site_viewed"] as const satisfies readonly 
 export type BaseProperties = {
   /** `prod` only for the production deployment; local, preview and test runs are `dev`. */
   environment: "dev" | "prod";
-  /** True for synthetic traffic (seed scripts, load tests), so it can be filtered out. */
+  /** True for synthetic traffic (AI test users, seed scripts, load tests), so it can be filtered out. */
   simulated: boolean;
+  /** The AI test user's persona type (lib/analytics/swarm.ts), or `null` when it isn't one. */
+  swarm_persona: string | null;
+  /** The test run that AI user belongs to. */
+  swarm_run: string | null;
 };
 
 function getEnvironment(): BaseProperties["environment"] {
@@ -199,10 +204,18 @@ function getEnvironment(): BaseProperties["environment"] {
 /**
  * The properties every event carries. `simulated` defaults to the
  * `NEXT_PUBLIC_ANALYTICS_SIMULATED` env var; pass it to override for one event.
+ * With a `swarm` (an AI test user), it is always true.
+ *
+ * Use `browserBaseProperties()` (client.ts) or `requestBaseProperties()`
+ * (server.ts) for an event: they look the AI user up. The swarm properties are
+ * `null` rather than left out, so a value PostHog kept in the browser is cleared.
  */
-export function getBaseProperties(overrides?: { simulated?: boolean }): BaseProperties {
+export function getBaseProperties(options?: { simulated?: boolean; swarm?: Swarm | null }): BaseProperties {
+  const swarm = options?.swarm ?? null;
   return {
     environment: getEnvironment(),
-    simulated: overrides?.simulated ?? process.env.NEXT_PUBLIC_ANALYTICS_SIMULATED === "true",
+    simulated: swarm !== null || (options?.simulated ?? process.env.NEXT_PUBLIC_ANALYTICS_SIMULATED === "true"),
+    swarm_persona: swarm?.persona ?? null,
+    swarm_run: swarm?.run ?? null,
   };
 }
